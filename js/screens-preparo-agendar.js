@@ -38,7 +38,11 @@
                  <div id="fastCountdown" class="countdown"></div>`
               : `<p class="fast-big">Seus exames não exigem jejum</p>`}
         </div>` : `<div class="banner banner-amber"><span><small class="kicker">Orientação clínica</small><strong>Dúvida sobre o tempo de jejum?</strong><small>Consulte as regras por exame abaixo antes de sair de casa.</small></span></div>`}
-        ${C.menuList(MEDLAB.SITEMAP[1].itens)}`,
+        ${C.menuList(MEDLAB.SITEMAP[1].itens)}
+        <div class="row no-print">
+          <button class="btn btn-primario grow" data-action="baixarPreparoPDF" data-tipo="completo">${I.download} Baixar PDF dos preparos</button>
+          <button class="btn btn-secundario" data-action="imprimirPreparo">Imprimir</button>
+        </div>`,
       mount() {
         if (!f) return;
         const upd = () => {
@@ -83,9 +87,21 @@
             <ul>${g.ex.map(e => `<li><a href="#/inicio/exame/${e.id}">${esc(e.nome)}</a></li>`).join('')}</ul>
           </div>`).join('')}
         <div class="card"><h3>O que evitar durante o jejum</h3><p>Café, chá, sucos, chiclete, bala e cigarro. Bebida alcoólica: suspender 72h antes de colesterol, triglicerídeos e TGO/TGP.</p>
-        <p><b>Remédios de uso contínuo:</b> mantenha, salvo orientação do seu médico.</p></div>`
+        <p><b>Remédios de uso contínuo:</b> mantenha, salvo orientação do seu médico.</p></div>
+        <div class="row no-print">
+          <button class="btn btn-primario grow" data-action="baixarPreparoPDF" data-tipo="jejum" data-hora="${hora}" data-horas="${horas}" data-inicio="${hm(inicio)}">${I.download} Baixar PDF do jejum</button>
+          <button class="btn btn-secundario" data-action="imprimirPreparo">Imprimir</button>
+        </div>`
     };
   });
+  actions.baixarPreparoPDF = (b) => {
+    const tipo = b.dataset.tipo || 'completo';
+    const opts = b.dataset.hora ? { hora: b.dataset.hora, horas: +b.dataset.horas, inicio: b.dataset.inicio } : {};
+    const blob = MEDLAB.pdf.preparoPDF(tipo, opts);
+    MEDLAB.app.download(blob, `preparo-medlab-${tipo}.pdf`);
+    UI.toast('PDF de preparo salvo no dispositivo');
+  };
+  actions.imprimirPreparo = () => window.print();
   actions.jejumCalc = () => {
     const h = document.getElementById('jcHoras').value, hora = document.getElementById('jcHora').value || '07:00';
     location.hash = `#/preparo/jejum?h=${h}&hora=${hora}`;
@@ -113,7 +129,11 @@
               <span class="step-n">${checks[i] ? '✓' : i + 1}</span><span class="grow">${txt}</span>
             </button></li>`).join('')}</ol>
         ${feitos === inst.passos.length ? `<div class="banner banner-green"><span><strong>Tudo certo</strong><small>Leve a amostra à unidade dentro do prazo indicado.</small></span></div>` : ''}
-        <button class="btn btn-texto btn-block" data-action="coletaReset" data-t="${t}">Recomeçar passo a passo</button>`
+        <div class="row no-print">
+          <button class="btn btn-primario grow" data-action="baixarPreparoPDF" data-tipo="coleta">${I.download} Baixar PDF da coleta</button>
+          <button class="btn btn-secundario" data-action="imprimirPreparo">Imprimir</button>
+        </div>
+        <button class="btn btn-texto btn-block no-print" data-action="coletaReset" data-t="${t}">Recomeçar passo a passo</button>`
     };
   });
   actions.coletaCheck = (b) => {

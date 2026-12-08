@@ -100,5 +100,99 @@
     return build([p]);
   }
 
-  MEDLAB.pdf = { laudoPDF };
+  function wrapText(text, maxChars = 82) {
+    const words = String(text || '').split(/\s+/);
+    const lines = [];
+    let cur = '';
+    words.forEach(w => {
+      if ((cur + ' ' + w).trim().length > maxChars) {
+        if (cur) lines.push(cur);
+        cur = w;
+      } else {
+        cur = cur ? cur + ' ' + w : w;
+      }
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function pdfHeader(p, titulo, subtitulo) {
+    const U = MEDLAB.data.unidade;
+    p.rect(0, 772, 595, 70, BLUE);
+    p.text(40, 810, 'MEDLAB Diagnósticos', 20, true, [1, 1, 1]);
+    p.text(40, 790, U.nome + '  |  ' + U.telefoneExibicao, 9, false, [0.85, 0.92, 1]);
+    p.text(395, 810, titulo, 10, true, [1, 1, 1]);
+    p.text(395, 795, subtitulo, 9, false, [0.85, 0.92, 1]);
+  }
+
+  function pdfFooter(p) {
+    const S = MEDLAB.store, U = MEDLAB.data.unidade;
+    p.line(40, 72, 555, 72);
+    p.text(40, 56, U.nome + ' - ' + U.endereco + ' | ' + U.coletaJejum, 8, false, GRAY);
+    p.text(40, 44, 'Guia de preparo gerado pelo app MEDLAB em ' + S.fmtDateTime(Date.now()) + '.', 8, false, GRAY);
+  }
+
+  function preparoPDF(tipo = 'completo', opts = {}) {
+    const S = MEDLAB.store, D = MEDLAB.data, prof = S.activeProfile();
+    const pages = [];
+
+    if (tipo === 'jejum' || tipo === 'completo') {
+      const p = Page();
+      pdfHeader(p, 'GUIA DE PREPARO', 'TEMPO DE JEJUM');
+      let y = 744;
+      if (prof) {
+        p.text(40, y, 'Paciente: ' + prof.nome, 10, true);
+        y -= 18;
+      }
+      if (opts.hora && opts.horas != null) {
+        p.rect(40, y - 34, 515, 42, LIGHT);
+        p.text(52, y - 10, opts.horas ? `Coleta prevista às ${opts.hora} | Jejum de ${opts.horas} horas` : `Coleta prevista às ${opts.hora} | Sem jejum obrigatório`, 11, true, BLUE);
+        p.text(52, y - 25, opts.inicio ? `Parar de comer às ${opts.inicio}. Água pura liberada durante todo o jejum.` : 'Pode alimentar-se normalmente antes da coleta.', 9, false, GRAY);
+        y -= 56;
+      }
+
+      [12, 8, 4, 0].forEach(h => {
+        const list = D.exames.filter(e => e.jejum === h).map(e => e.nome).join(', ');
+        p.text(40, y, h ? `JEJUM DE ${h} HORAS` : 'SEM JEJUM OBRIGATÓRIO', 10, true, BLUE);
+        y -= 7; p.line(40, y, 555, y, BLUE, 0.8); y -= 14;
+        wrapText(list, 88).forEach(ln => { p.text(40, y, ln, 9.5); y -= 14; });
+        y -= 10;
+      });
+
+      p.rect(40, y - 54, 515, 62, LIGHT);
+      p.text(52, y - 10, 'ORIENTAÇÕES IMPORTANTES', 10, true, RED);
+      p.text(52, y - 25, '- Água pura está liberada durante o jejum (salvo orientação médica contrária).', 9);
+      p.text(52, y - 38, '- Evite café, chá, sucos, chiclete, bala e cigarro. Evite álcool 72h antes de colesterol/TGO/TGP.', 9);
+      p.text(52, y - 50, '- Medicamentos de uso contínuo devem ser mantidos, salvo orientação do seu médico.', 9);
+      pdfFooter(p);
+      pages.push(p);
+    }
+
+    if (tipo === 'coleta' || tipo === 'completo') {
+      const p = Page();
+      pdfHeader(p, 'GUIA DE PREPARO', 'URINA E FEZES');
+      let y = 744;
+      ['urina', 'fezes'].forEach(key => {
+        const inst = D.coletaInstrucoes[key];
+        p.text(40, y, inst.titulo.toUpperCase(), 11, true, BLUE);
+        y -= 8; p.line(40, y, 555, y, BLUE, 1); y -= 16;
+        inst.passos.forEach((passo, idx) => {
+          const lines = wrapText(`${idx + 1}. ${passo}`, 86);
+          lines.forEach(ln => { p.text(40, y, ln, 9.5); y -= 14; });
+          y -= 3;
+        });
+        y -= 16;
+      });
+      p.rect(40, y - 42, 515, 50, LIGHT);
+      p.text(52, y - 10, 'CHECKLIST ANTES DE SAIR DE CASA', 10, true, BLUE);
+      p.text(52, y - 24, '[ ] Documento oficial com foto   [ ] Pedido médico   [ ] Carteirinha do convênio (se houver)', 9);
+      p.text(52, y - 37, '[ ] Frasco identificado com nome completo (para exames de urina ou fezes)', 9);
+      pdfFooter(p);
+      pages.push(p);
+    }
+
+    return build(pages);
+  }
+
+  MEDLAB.pdf = { laudoPDF, preparoPDF };
 })();

@@ -1151,3 +1151,12 @@ html.high-contrast .btn-secundario { border-width: 2px; border-color: #0F172A; }
 html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::after {
   transition: none !important; animation: none !important; scroll-behavior: auto !important;
 }
+
+/* ---------------- Impressão limpa (Preparos / Comprovantes) ---------------- */
+@media print {
+  body { background: #FFFFFF !important; color: #000000 !important; }
+  .app-shell { max-width: 100% !important; box-shadow: none !important; background: #FFFFFF !important; }
+  .app-header, .bottom-nav, .cart-bar, .a11y-bar, .toast-host, .modal-host, .no-print, .seg { display: none !important; }
+  .app-main { padding: 0 !important; gap: 0.6rem !important; }
+  .card, .fasting-card, .ticket { box-shadow: none !important; break-inside: avoid; border: 1px solid #CBD5E1 !important; }
+}
