@@ -122,8 +122,25 @@
         </a>
 
         <div class="quick-grid">
-          ${menu.itens.filter(i => i.code !== '1.2').map(i => `<a class="quick" href="${i.rota}"><small class="kicker">${i.code}</small><strong>${i.label}</strong><small class="sec muted">${i.desc}</small></a>`).join('')}
-          <a class="quick quick-amber" href="#/preparo/jejum"><small class="kicker">2.1</small><strong>Tempo de Jejum</strong><small class="sec muted">Calculadora de preparo</small></a>
+          ${menu.itens.filter(i => i.code !== '1.2').map(i => `
+            <a class="quick" href="${i.rota}">
+              <div class="quick-top">
+                <span class="quick-badge">${i.code}</span>
+                <span class="quick-arrow" aria-hidden="true">${I.chevron}</span>
+              </div>
+              <strong>${i.label}</strong>
+              <small class="sec muted">${i.desc}</small>
+              <span class="quick-cta">Acessar ›</span>
+            </a>`).join('')}
+          <a class="quick quick-amber" href="#/preparo/jejum">
+            <div class="quick-top">
+              <span class="quick-badge">2.1</span>
+              <span class="quick-arrow" aria-hidden="true">${I.chevron}</span>
+            </div>
+            <strong>Tempo de Jejum</strong>
+            <small class="sec muted">Calculadora de preparo</small>
+            <span class="quick-cta">Calcular ›</span>
+          </a>
         </div>
 
         <div class="section-head"><h3>Como você prefere coletar?</h3><a href="#/agendar">Agendar</a></div>
