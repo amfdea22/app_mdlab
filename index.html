@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F4C81">
+  <meta name="description" content="MEDLAB Diagnósticos — Autoatendimento de exames, orçamentos, preparo de jejum, agendamentos e laudos em PDF.">
+  <title>MEDLAB Diagnósticos</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabeçalho do App -->
+    <header id="appHeader" class="app-header">
+      <a id="backBtn" class="header-btn" href="#/inicio" aria-label="Voltar" hidden>
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <div class="header-titles">
+        <h1 id="headerTitle">MEDLAB Diagnósticos</h1>
+        <p id="headerSub">Brasília Teimosa · Recife</p>
+      </div>
+      <a id="authHeaderBtn" class="header-auth-btn" href="#/login" aria-label="Entrar na conta">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span>Entrar</span>
+      </a>
+      <a class="header-btn" href="#/orcamento" aria-label="Meu orçamento">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-2 8H8z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+        <span id="cartBadge" class="badge-dot" hidden>0</span>
+      </a>
+      <a class="header-btn" href="#/notificacoes" aria-label="Notificações">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+        <span id="notifBadge" class="badge-dot" hidden>0</span>
+      </a>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main id="appMain" class="app-main" aria-live="polite"></main>
+
+    <!-- Barra Flutuante de Orçamento -->
+    <div id="cartBar" class="cart-bar" hidden></div>
+
+    <!-- Navegação Inferior (5 Menus Principais) -->
+    <nav id="bottomNav" class="bottom-nav" aria-label="Menu principal"></nav>
+  </div>
+
+  <!-- Toasts e Modais -->
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+  <div id="modalHost" class="modal-host"></div>
+
+  <!-- Scripts do App -->
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/screens-inicio.js"></script>
+  <script src="js/screens-preparo-agendar.js"></script>
+  <script src="js/screens-laudos-perfil.js"></script>
+</body>
+</html>
