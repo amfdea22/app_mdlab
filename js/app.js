@@ -71,8 +71,11 @@
       backBtn.hidden = true;
     }
 
-    // Transição suave entre telas (respeita reduced-motion)
+    // Anúncio para leitores de tela e parada de leitura anterior ao trocar de rota
     if (!keepScroll) {
+      MEDLAB.ui.speech && MEDLAB.ui.speech.stop();
+      const sr = document.getElementById('srAnnouncer');
+      if (sr) sr.textContent = `Tela ${hTitle.textContent}`;
       main.classList.remove('view-enter');
       void main.offsetWidth;
       main.classList.add('view-enter');
@@ -132,6 +135,31 @@
     }
   }
 
+  let vlibrasLoaded = false;
+  function syncVLibras(enabled) {
+    let host = document.getElementById('vlibrasHost');
+    if (enabled) {
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'vlibrasHost';
+        host.setAttribute('vw', '');
+        host.className = 'enabled';
+        host.innerHTML = `<div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>`;
+        document.body.appendChild(host);
+      }
+      host.hidden = false;
+      if (!vlibrasLoaded && navigator.onLine) {
+        vlibrasLoaded = true;
+        const sc = document.createElement('script');
+        sc.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
+        sc.onload = () => { try { new window.VLibras.Widget('https://vlibras.gov.br/app'); } catch (e) { /* */ } };
+        document.body.appendChild(sc);
+      }
+    } else if (host) {
+      host.hidden = true;
+    }
+  }
+
   function applySettings() {
     const s = MEDLAB.store.state.settings;
     const root = document.documentElement;
@@ -140,6 +168,13 @@
     root.classList.toggle('high-contrast', !!s.contraste && !s.dark);
     root.classList.toggle('simplified', !!s.simplificado);
     root.classList.toggle('reduced-motion', !!s.reduzirMovimento);
+    root.classList.toggle('wide-spacing', !!s.espacamento);
+    root.classList.toggle('focus-strong', !!s.focoReforcado);
+    root.classList.remove('cb-protanopia', 'cb-deuteranopia', 'cb-tritanopia', 'cb-mono');
+    if (s.daltonismo && s.daltonismo !== 'nenhum') root.classList.add('cb-' + s.daltonismo);
+    const bar = document.getElementById('a11yBar');
+    if (bar) bar.hidden = !s.vozAtiva;
+    syncVLibras(!!s.vlibras);
   }
 
   function requireProfile() {
@@ -155,7 +190,8 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
-  /* Troca de perfil global */
+  /* Troca de perfil global e Leitor de Voz */
+  actions.lerTela = () => MEDLAB.ui.speech.readPage();
   actions.setProfile = (b) => {
     MEDLAB.store.state.activeProfileId = b.dataset.id;
     MEDLAB.store.save();

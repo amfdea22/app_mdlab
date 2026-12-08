@@ -70,7 +70,7 @@
     { id: 'perfil', n: '5', label: 'Perfil', titulo: 'Perfil e Acessibilidade', sub: 'LGPD, família e leitura', icon: 'user', cor: '#0F4C81', rota: '#/perfil', itens: [
       { code: '5.1', label: 'Meus Dados e LGPD', rota: '#/perfil/dados', icon: 'lock', desc: 'Consentimento e segurança' },
       { code: '5.2', label: 'Dependentes e Idosos', rota: '#/perfil/dependentes', icon: 'users', desc: 'Gestão familiar' },
-      { code: '5.3', label: 'Acessibilidade Visual', rota: '#/perfil/acessibilidade', icon: 'type', desc: 'Fonte e contraste' },
+      { code: '5.3', label: 'Acessibilidade (Visual e Auditiva)', rota: '#/perfil/acessibilidade', icon: 'type', desc: 'Voz, daltonismo, Libras e alertas' },
       { code: '5.4', label: 'Ajuda e Contato', rota: '#/perfil/ajuda', icon: 'help', desc: 'Fale com a recepção' }
     ]}
   ];

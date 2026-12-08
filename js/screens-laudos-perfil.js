@@ -160,7 +160,8 @@
         <div class="row">
           <button class="btn btn-primario grow" data-action="baixarLaudo" data-id="${r.id}">${I.download} 4.3 Baixar PDF</button>
           <button class="btn btn-secundario grow" data-action="compartilharLaudo" data-id="${r.id}">${I.share} 4.4 Enviar ao médico</button>
-        </div>`
+        </div>
+        <button class="btn btn-secundario btn-block" data-action="lerTela">Ouvir este laudo em voz alta</button>`
     };
   });
 
@@ -395,17 +396,38 @@
     S.save(); UI.toast('Familiar removido.', 'info'); MEDLAB.app.render();
   };
 
-  /* 5.3 Acessibilidade Visual */
-  route('/perfil/acessibilidade', () => {
+  /* 5.3 Acessibilidade (Visual e Auditiva) */
+  const CARTOES_RECEPCAO = [
+    { id: 'surdo', titulo: 'Sou pessoa surda', texto: 'Prefiro atendimento escrito, visual ou em Libras. Por favor, escreva ou use o WhatsApp.' },
+    { id: 'chamada', titulo: 'Chamada visual', texto: 'Por favor, não me chame apenas por voz. Avise pelo painel visual ou toque no meu ombro.' },
+    { id: 'jejum', titulo: 'Estou em jejum', texto: 'Cheguei para coleta de exames em jejum e preciso de atendimento prioritário.' },
+    { id: 'guia', titulo: 'Ajuda com a guia', texto: 'Preciso de ajuda para conferir os exames da minha guia médica e confirmar o orçamento.' }
+  ];
+
+  route('/perfil/acessibilidade', (params, query) => {
     const s = S.state.settings;
+    const aba = query.t === 'auditiva' ? 'auditiva' : 'visual';
+    const daltOpcoes = [
+      ['nenhum', 'Padrão'],
+      ['protanopia', 'Protanopia'],
+      ['deuteranopia', 'Deuteranopia'],
+      ['tritanopia', 'Tritanopia'],
+      ['mono', 'Monocromático']
+    ];
     return {
-      title: '5.3 Acessibilidade Visual', sub: 'Fonte ampliada e modo alto contraste', tab: 'perfil', back: '#/perfil',
+      title: '5.3 Acessibilidade', sub: 'Recursos visuais e auditivos', tab: 'perfil', back: '#/perfil',
       html: `
+        <div class="seg" role="tablist" aria-label="Tipo de acessibilidade">
+          <a class="seg-btn ${aba === 'visual' ? 'active' : ''}" href="#/perfil/acessibilidade?t=visual" role="tab" aria-selected="${aba === 'visual'}">Visual</a>
+          <a class="seg-btn ${aba === 'auditiva' ? 'active' : ''}" href="#/perfil/acessibilidade?t=auditiva" role="tab" aria-selected="${aba === 'auditiva'}">Auditiva</a>
+        </div>
+
+        ${aba === 'visual' ? `
         <div class="card">
           <h3>Tamanho da letra</h3>
           <div class="seg" role="radiogroup" aria-label="Tamanho da letra">
             ${[[1, 'Padrão', 'Aa'], [1.15, 'Grande', 'Aa+'], [1.3, 'Extra', 'Aa++']].map(([v, l, ic]) => `
-              <button class="seg-btn ${Math.abs(s.fontScale - v) < 0.05 ? 'active' : ''}" data-action="setFont" data-v="${v}" role="radio" aria-checked="${Math.abs(s.fontScale - v) < 0.05}">
+              <button class="seg-btn ${Math.abs((s.fontScale || 1) - v) < 0.05 ? 'active' : ''}" data-action="setFont" data-v="${v}" role="radio" aria-checked="${Math.abs((s.fontScale || 1) - v) < 0.05}">
                 <b>${ic}</b><small>${l}</small></button>`).join('')}
           </div>
           <div class="preview-box mt">
@@ -413,17 +435,103 @@
             <p>Glicemia em jejum: <b>R$ 10,00</b> · Jejum de 8 horas (água liberada).</p>
           </div>
         </div>
+
         <div class="card">
-          ${C.toggle('a11yDark', 'Modo escuro (Noturno)', !!s.dark, 'a11yDark', 'Fundo escuro suave para usar o app à noite')}
-          ${C.toggle('a11yContraste', 'Modo alto contraste', s.contraste, 'a11yContraste', 'Cores mais fortes e bordas bem definidas')}
-          ${C.toggle('a11ySimp', 'Modo simplificado', s.simplificado, 'a11ySimp', 'Esconde textos secundários para telas mais limpas')}
-          ${C.toggle('a11yMov', 'Reduzir animações', s.reduzirMovimento, 'a11yMov', 'Transições instantâneas sem movimento')}
+          <h3>Leitura em voz alta (Áudio-guia)</h3>
+          ${C.toggle('a11yVoz', 'Ativar barra de leitura por voz', !!s.vozAtiva, 'a11yVoz', 'Adiciona um botão fixo no topo para ouvir qualquer tela ou laudo em português')}
+          <label class="field"><span>Velocidade da voz</span>
+            <select data-change="a11yVozVel">
+              ${[[0.8, 'Mais devagar (0,8x)'], [1, 'Normal (1,0x)'], [1.25, 'Mais rápido (1,25x)']].map(([v, l]) => `<option value="${v}" ${Math.abs((s.vozVelocidade || 1) - v) < 0.05 ? 'selected' : ''}>${l}</option>`).join('')}
+            </select></label>
+          <button class="btn btn-secundario btn-block" data-action="testarVoz">Testar leitura em voz alta</button>
         </div>
-        <button class="btn btn-secundario btn-block" data-action="a11yReset">Restaurar padrão</button>`
+
+        <div class="card">
+          <h3>Filtro para daltonismo</h3>
+          <div class="chips" role="radiogroup" aria-label="Filtro de cores">
+            ${daltOpcoes.map(([k, l]) => `<button class="chip-btn ${(s.daltonismo || 'nenhum') === k ? 'active' : ''}" data-action="setDaltonismo" data-v="${k}" role="radio" aria-checked="${(s.daltonismo || 'nenhum') === k}">${l}</button>`).join('')}
+          </div>
+          <div class="color-sample" aria-hidden="true">
+            <span style="background:#0F4C81">Azul</span>
+            <span style="background:#15803D">Verde</span>
+            <span style="background:#D97706">Âmbar</span>
+            <span style="background:#DC2626">Alerta</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Contraste, espaçamento e foco</h3>
+          ${C.toggle('a11yDark', 'Modo escuro (Noturno)', !!s.dark, 'a11yDark', 'Fundo escuro suave para usar o app à noite')}
+          ${C.toggle('a11yContraste', 'Modo alto contraste', !!s.contraste, 'a11yContraste', 'Cores mais fortes e bordas bem definidas')}
+          ${C.toggle('a11yEsp', 'Espaçamento ampliado', !!s.espacamento, 'a11yEsp', 'Aumenta espaço entre letras e linhas (dislexia e baixa visão)')}
+          ${C.toggle('a11yFoco', 'Foco de teclado reforçado', !!s.focoReforcado, 'a11yFoco', 'Contorno de alta visibilidade ao navegar com teclado ou leitor')}
+          ${C.toggle('a11ySimp', 'Modo simplificado', !!s.simplificado, 'a11ySimp', 'Oculta textos secundários para telas mais limpas')}
+          ${C.toggle('a11yMov', 'Reduzir animações', !!s.reduzirMovimento, 'a11yMov', 'Transições instantâneas sem movimento')}
+        </div>
+        ` : `
+        <div class="banner banner-blue"><span><small class="kicker">Inclusão auditiva</small><strong>Atendimento 100% visual e em texto</strong><small>Configure alertas visuais, vibração, Libras e cartões para comunicação rápida na recepção.</small></span></div>
+
+        <div class="card">
+          <h3>Alertas visuais e vibração</h3>
+          ${C.toggle('a11yVisualAlert', 'Alertas visuais e vibração tátil', !!s.alertasVisuais, 'a11yVisualAlert', 'Pisca suavemente a borda da tela, mantém avisos por mais tempo e vibra o aparelho')}
+          <button class="btn btn-secundario btn-block" data-action="testarAlertaVisual">Testar alerta visual e vibração</button>
+        </div>
+
+        <div class="card">
+          <h3>Atendimento sem ligação e Libras</h3>
+          ${C.toggle('a11yTexto', 'Preferir atendimento em texto / Libras', !!s.somenteTexto, 'a11yTexto', 'Prioriza WhatsApp escrito, oculta ligações telefônicas e sinaliza chamada visual no comprovante')}
+          ${C.toggle('a11yVLibras', 'Ativar tradutor de Libras (VLibras)', !!s.vlibras, 'a11yVLibras', 'Carrega o intérprete virtual oficial VLibras (Gov.br) quando houver conexão à internet')}
+        </div>
+
+        <div class="section-head"><h3>Cartões visuais para a recepção</h3></div>
+        <p class="hint">Toque em um cartão para exibir a frase em tela cheia no balcão da unidade.</p>
+        <div class="comm-grid">
+          ${CARTOES_RECEPCAO.map(c => `<button class="comm-card" data-action="abrirCartao" data-id="${c.id}">
+            <strong>${c.titulo}</strong><small class="muted">${c.texto}</small></button>`).join('')}
+        </div>
+        `}
+
+        <button class="btn btn-secundario btn-block" data-action="a11yReset">Restaurar configurações padrão</button>`
     };
   });
 
   actions.setFont = (b) => { S.state.settings.fontScale = +b.dataset.v; S.save(); MEDLAB.app.applySettings(); MEDLAB.app.render(true); };
+  actions.a11yVoz = (i) => {
+    S.state.settings.vozAtiva = i.checked; S.save(); MEDLAB.app.applySettings();
+    UI.toast(i.checked ? 'Barra de leitura por voz ativada no topo' : 'Leitura por voz desativada', 'info');
+  };
+  actions.a11yVozVel = (i) => { S.state.settings.vozVelocidade = +i.value; S.save(); UI.toast('Velocidade da voz atualizada'); };
+  actions.testarVoz = () => UI.speech.speak('Olá! Bem-vindo à MEDLAB Diagnósticos. A leitura em voz alta está funcionando perfeitamente.');
+  actions.setDaltonismo = (b) => { S.state.settings.daltonismo = b.dataset.v; S.save(); MEDLAB.app.applySettings(); MEDLAB.app.render(true); };
+  actions.a11yEsp = (i) => { S.state.settings.espacamento = i.checked; S.save(); MEDLAB.app.applySettings(); };
+  actions.a11yFoco = (i) => { S.state.settings.focoReforcado = i.checked; S.save(); MEDLAB.app.applySettings(); };
+  actions.a11yVisualAlert = (i) => {
+    S.state.settings.alertasVisuais = i.checked; S.save();
+    if (i.checked) UI.toast('Alertas visuais e vibração ativados');
+  };
+  actions.testarAlertaVisual = () => {
+    const prev = S.state.settings.alertasVisuais;
+    S.state.settings.alertasVisuais = true;
+    UI.toast('Exemplo de alerta visual: seu laudo está pronto para visualização.', 'ok', 5000);
+    S.state.settings.alertasVisuais = prev;
+  };
+  actions.a11yTexto = (i) => {
+    S.state.settings.somenteTexto = i.checked; S.save();
+    UI.toast(i.checked ? 'Atendimento em texto e chamada visual ativados' : 'Preferência de texto desativada', 'info');
+  };
+  actions.a11yVLibras = (i) => {
+    S.state.settings.vlibras = i.checked; S.save(); MEDLAB.app.applySettings();
+    UI.toast(i.checked ? 'Intérprete VLibras ativado (requer internet)' : 'VLibras ocultado', 'info');
+  };
+  actions.abrirCartao = (b) => {
+    const c = CARTOES_RECEPCAO.find(x => x.id === b.dataset.id);
+    if (!c) return;
+    UI.modal({
+      titulo: c.titulo,
+      html: `<div class="comm-fullscreen"><p>${esc(c.texto)}</p><small class="muted">MEDLAB Diagnósticos · Brasília Teimosa</small></div>`,
+      botoes: [{ label: 'Fechar cartão', valor: true, tipo: 'primario' }]
+    });
+  };
   actions.a11yDark = (i) => {
     S.state.settings.dark = i.checked;
     if (i.checked) S.state.settings.contraste = false;
@@ -437,23 +545,30 @@
   actions.a11ySimp = (i) => { S.state.settings.simplificado = i.checked; S.save(); MEDLAB.app.applySettings(); };
   actions.a11yMov = (i) => { S.state.settings.reduzirMovimento = i.checked; S.save(); MEDLAB.app.applySettings(); };
   actions.a11yReset = () => {
-    S.state.settings = { fontScale: 1, dark: false, contraste: false, simplificado: false, reduzirMovimento: false };
+    UI.speech.stop();
+    S.state.settings = {
+      fontScale: 1, dark: false, contraste: false, simplificado: false, reduzirMovimento: false,
+      espacamento: false, daltonismo: 'nenhum', focoReforcado: false,
+      vozAtiva: false, vozVelocidade: 1, alertasVisuais: false, somenteTexto: false, vlibras: false
+    };
     S.save(); MEDLAB.app.applySettings(); UI.toast('Acessibilidade restaurada.'); MEDLAB.app.render();
   };
 
   /* 5.4 Ajuda e Contato */
   route('/perfil/ajuda', () => {
-    const U = D.unidade;
+    const U = D.unidade, somenteTexto = !!S.state.settings.somenteTexto;
     return {
       title: '5.4 Ajuda e Contato', sub: 'Suporte rápido com a recepção MEDLAB', tab: 'perfil', back: '#/perfil',
       html: `
+        ${somenteTexto ? `<div class="banner banner-green"><span><small class="kicker">Acessibilidade auditiva</small><strong>Modo atendimento em texto ativo</strong><small>Priorizamos o contato escrito via WhatsApp e cartões visuais na recepção.</small></span></div>` : ''}
         <div class="card">
           <h3>Fale com a nossa equipe</h3>
           <p class="muted">Acolhimento humano na unidade Brasília Teimosa sempre que você precisar.</p>
           <div class="stack mt">
-            <a class="btn btn-ok btn-block btn-lg" target="_blank" rel="noopener" href="https://wa.me/${U.whatsapp}?text=${encodeURIComponent('Olá MEDLAB! Preciso de ajuda pelo aplicativo.')}">${I.whatsapp} WhatsApp da recepção</a>
-            <a class="btn btn-secundario btn-block" href="tel:${U.telefone}">${I.phone} Ligar: ${U.telefoneExibicao}</a>
-            <a class="btn btn-secundario btn-block" target="_blank" rel="noopener" href="${U.mapsUrl}">${I.pin} Ver unidade no mapa</a>
+            <a class="btn btn-ok btn-block btn-lg" target="_blank" rel="noopener" href="https://wa.me/${U.whatsapp}?text=${encodeURIComponent(somenteTexto ? 'Olá MEDLAB! Prefiro atendimento por texto/WhatsApp.' : 'Olá MEDLAB! Preciso de ajuda pelo aplicativo.')}">WhatsApp da recepção (Texto)</a>
+            ${somenteTexto ? `<a class="btn btn-secundario btn-block" href="#/perfil/acessibilidade?t=auditiva">Abrir cartões visuais para a recepção</a>`
+                           : `<a class="btn btn-secundario btn-block" href="tel:${U.telefone}">Ligar: ${U.telefoneExibicao}</a>`}
+            <a class="btn btn-secundario btn-block" target="_blank" rel="noopener" href="${U.mapsUrl}">Ver unidade no mapa</a>
           </div>
         </div>
         <div class="card">

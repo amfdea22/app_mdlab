@@ -436,7 +436,7 @@
       html: `
         <div class="ticket">
           <div class="ticket-top">
-            <div class="row">${C.statusChip(a.status)}${a.pagoPix ? '<span class="chip chip-green">Pré-pago Pix</span>' : ''}</div>
+            <div class="row">${C.statusChip(a.status)}${a.pagoPix ? '<span class="chip chip-green">Pré-pago Pix</span>' : ''}${S.state.settings.somenteTexto ? '<span class="chip chip-blue">Chamada visual / Texto</span>' : ''}</div>
             <span class="ticket-code">${a.codigo}</span>
           </div>
           <h2>${S.fmtDateLong(a.data)}</h2><p class="ticket-time">${a.hora}</p>

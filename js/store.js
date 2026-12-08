@@ -20,7 +20,12 @@
     notifications: [],       // {id, titulo, texto, link, criadaEm, lida}
     reminders: { enabled: true, noite: '21:00', manha: true, sent: {} },
     prepChecks: {},          // {"urina": [true,false,...]}
-    settings: { fontScale: 1, dark: false, contraste: false, simplificado: false, reduzirMovimento: false }
+    settings: {
+      fontScale: 1, dark: false, contraste: false, simplificado: false, reduzirMovimento: false,
+      espacamento: false, daltonismo: 'nenhum', focoReforcado: false,
+      vozAtiva: false, vozVelocidade: 1,
+      alertasVisuais: false, somenteTexto: false, vlibras: false
+    }
   });
 
   function load() {

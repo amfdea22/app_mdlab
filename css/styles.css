@@ -1034,6 +1034,60 @@ html.dark-mode .dep-card.active,
 html.dark-mode .radio-card.active,
 html.dark-mode .notif.unread { background: #17253D; border-color: #38BDF8; }
 
+/* ---------------- Acessibilidade Visual & Auditiva (5.3) ---------------- */
+.skip-link {
+  position: fixed; top: -100px; left: 0.75rem; z-index: 100;
+  background: #F59E0B; color: #0F172A; font-weight: 800;
+  padding: 0.6rem 1rem; border-radius: 10px; box-shadow: var(--shadow-lg);
+}
+.skip-link:focus { top: 0.75rem; outline: 3px solid #0F172A; }
+
+.a11y-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  background: #082F54; color: #FFFFFF;
+  padding: 0.45rem 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.16);
+}
+.a11y-bar[hidden] { display: none; }
+.a11y-bar-btn {
+  padding: 0.32rem 0.75rem; border-radius: 999px;
+  border: 1.5px solid #38BDF8; background: rgba(56, 189, 248, 0.2);
+  color: #FFFFFF; font-size: 0.78rem; font-weight: 800;
+}
+.a11y-bar-link { font-size: 0.76rem; font-weight: 700; color: #BAE6FD; text-decoration: underline; }
+
+.color-sample { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-top: 0.2rem; }
+.color-sample span {
+  color: #FFFFFF; font-size: 0.72rem; font-weight: 800;
+  text-align: center; padding: 0.45rem 0.2rem; border-radius: 8px;
+}
+
+.comm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+.comm-card {
+  text-align: left; background: var(--surface); border: 1.5px solid var(--border);
+  border-top: 3px solid var(--blue); border-radius: var(--radius);
+  padding: 0.9rem; display: flex; flex-direction: column; gap: 0.3rem;
+  box-shadow: var(--shadow);
+}
+.comm-card strong { font-size: 0.92rem; color: var(--text); }
+.comm-card small { font-size: 0.76rem; line-height: 1.35; }
+.comm-fullscreen {
+  padding: 1.4rem 1rem; border-radius: var(--radius);
+  background: var(--bg); border: 2px solid var(--blue);
+  text-align: center; display: flex; flex-direction: column; gap: 0.85rem;
+}
+.comm-fullscreen p { font-size: 1.35rem; font-weight: 800; line-height: 1.35; color: var(--text); }
+
+.toast-visual { border: 2px solid #F59E0B; font-size: 0.96rem; padding: 0.95rem 1.1rem; }
+body.visual-flash .app-shell { box-shadow: inset 0 0 0 6px #F59E0B, 0 0 36px rgba(245, 158, 11, 0.45); }
+
+html.wide-spacing body { letter-spacing: 0.04em; word-spacing: 0.14em; line-height: 1.75; }
+html.focus-strong :focus-visible { outline: 3px solid #F59E0B !important; outline-offset: 2px; border-radius: 8px; }
+
+html.cb-protanopia .app-shell { filter: url('#cb-protanopia'); }
+html.cb-deuteranopia .app-shell { filter: url('#cb-deuteranopia'); }
+html.cb-tritanopia .app-shell { filter: url('#cb-tritanopia'); }
+html.cb-mono .app-shell { filter: grayscale(100%); }
+
 /* ---------------- Modos de Acessibilidade (5.3) ---------------- */
 html.simplified .sec { display: none !important; }
 
