@@ -28,6 +28,12 @@
   route('/preparo', () => {
     const p = S.activeProfile(), a = nextAppt(p && p.id);
     const f = a && S.fastingStart(a);
+    const waTexto = [
+      'MEDLAB Diagnósticos — Guia de Preparo',
+      a ? `Próxima coleta: ${S.fmtDateLong(a.data)} às ${a.hora}` : null,
+      a ? (f ? `Jejum: iniciar às ${hm(f)} (${S.cartSummary(a.exames).jejum}h de jejum). Água liberada.` : 'Seus exames não exigem jejum.') : 'Jejum: Colesterol/Triglicerídeos (12h), Glicemia (8h), TGO/TGP/B12/Ferritina (4h), Hemograma/TSH (sem jejum). Água pura sempre liberada.',
+      'Levar: documento oficial com foto, pedido médico e carteirinha do convênio (se houver).'
+    ].filter(Boolean).join('\n');
     return {
       title: 'Preparo e Orientações', sub: 'Jejum, coletas e lembretes', tab: 'preparo',
       html: `
@@ -39,7 +45,10 @@
               : `<p class="fast-big">Seus exames não exigem jejum</p>`}
         </div>` : `<div class="banner banner-amber"><span><small class="kicker">Orientação clínica</small><strong>Dúvida sobre o tempo de jejum?</strong><small>Consulte as regras por exame abaixo antes de sair de casa.</small></span></div>`}
         ${C.menuList(MEDLAB.SITEMAP[1].itens)}
-        <button class="btn btn-primario btn-block no-print" data-action="baixarPreparoPDF" data-tipo="completo">${I.download} Baixar PDF dos preparos</button>`,
+        <div class="stack no-print">
+          <button class="btn btn-primario btn-block" data-action="baixarPreparoPDF" data-tipo="completo">${I.download} Baixar PDF dos preparos</button>
+          <a class="btn btn-ok btn-block" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(waTexto)}">${I.whatsapp} Enviar para WhatsApp</a>
+        </div>`,
       mount() {
         if (!f) return;
         const upd = () => {
