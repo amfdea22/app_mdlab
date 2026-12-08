@@ -139,20 +139,22 @@
         </div>
 
         <div class="section-head"><h3>Check-ups mais procurados</h3><a href="#/inicio/checkups">Ver todos</a></div>
-        <div class="carousel">
-          ${D.checkups.slice(0, 4).map(c => { const pr = S.checkupPrice(c); return `
-            <a class="checkup-mini" href="#/inicio/checkups#${c.id}">
-              <div class="checkup-mini-media">
-                <img src="${c.img}" alt="${esc(c.nome)}" loading="lazy">
-                <span class="discount-pill">-${Math.round(c.desconto * 100)}%</span>
-              </div>
-              <div class="checkup-mini-body">
-                <small class="kicker">${esc(c.tag)}</small>
-                <strong>${c.nome}</strong>
-                <small class="muted">${c.exames.length} exames</small>
-                <span class="price">${S.money(pr.final)}</span>
-              </div>
-            </a>`; }).join('')}
+        <div class="carousel-viewport" aria-label="Check-ups mais procurados">
+          <div class="carousel-track">
+            ${[0, 1].map(dup => D.checkups.map(c => { const pr = S.checkupPrice(c); return `
+              <a class="checkup-mini" href="#/inicio/checkups#${c.id}" ${dup ? 'aria-hidden="true" tabindex="-1"' : ''}>
+                <div class="checkup-mini-media">
+                  <img src="${c.img}" alt="${dup ? '' : esc(c.nome)}" loading="lazy">
+                  <span class="discount-pill">-${Math.round(c.desconto * 100)}%</span>
+                </div>
+                <div class="checkup-mini-body">
+                  <small class="kicker">${esc(c.tag)}</small>
+                  <strong>${c.nome}</strong>
+                  <small class="muted">${c.exames.length} exames</small>
+                  <span class="price">${S.money(pr.final)}</span>
+                </div>
+              </a>`; }).join('')).join('')}
+          </div>
         </div>
 
         <div class="section-head"><h3>Exames da semana</h3><a href="#/inicio/buscar">Catálogo</a></div>
