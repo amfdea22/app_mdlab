@@ -1,4 +1,4 @@
-const CACHE = 'medlab-v22';
+const CACHE = 'medlab-v23';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './js/data.js',
   './js/store.js',
   './js/pdf.js',
+  './js/qr.js',
   './js/ui.js',
   './js/components.js',
   './js/app.js',

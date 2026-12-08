@@ -25,9 +25,19 @@ const MIME = {
   '.ico': 'image/x-icon'
 };
 
+const SEC_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'same-origin'
+};
+
 function json(res, status, data) {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.writeHead(status, { ...SEC_HEADERS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(data));
+}
+
+function authorized(req) {
+  return req.headers['x-medlab-client'] === 'medlab-pwa-v1';
 }
 
 function readBody(req) {
@@ -45,6 +55,10 @@ const server = http.createServer(async (req, res) => {
   const p = url.pathname;
 
   // ---------------- Rotas da API de Agentes ----------------
+  if (p.startsWith('/api/') && req.method === 'POST' && !authorized(req)) {
+    return json(res, 403, { error: 'Cabeçalho de autenticação ausente' });
+  }
+
   if (p === '/api/agents' && req.method === 'GET') {
     return json(res, 200, agents.getSummary());
   }
@@ -86,7 +100,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(404); return res.end('Not found');
     }
     const ext = path.extname(fullPath).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    res.writeHead(200, { ...SEC_HEADERS, 'Content-Type': MIME[ext] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     fs.createReadStream(fullPath).pipe(res);
   });
 });

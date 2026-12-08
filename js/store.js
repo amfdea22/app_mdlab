@@ -33,11 +33,8 @@
       const raw = localStorage.getItem(KEY);
       if (!raw) return defaultState();
       const s = Object.assign(defaultState(), JSON.parse(raw));
-      // Mantém apenas 1 perfil ativo (remove dependente demo criado automaticamente)
-      if (s.profiles && s.profiles.length > 1) {
-        const active = s.profiles.find(p => p.id === s.activeProfileId) || s.profiles.find(p => p.titular) || s.profiles[0];
-        s.profiles = active ? [active] : [];
-        s.activeProfileId = active ? active.id : null;
+      if (s.profiles && s.profiles.length && !s.profiles.some(p => p.id === s.activeProfileId)) {
+        s.activeProfileId = (s.profiles.find(p => p.titular) || s.profiles[0]).id;
       }
       return s;
     } catch (e) {
@@ -225,16 +222,32 @@
   const resultRows = (r) => r.exames.map(id => ({ exame: exam(id), analitos: ANALITOS[id] || [['Resultado', 'Normal', '', 'Ver laudo', '']] }));
   const resultHistory = (r) => r.exames.map(id => HISTORICO[id]).filter(Boolean);
 
+  /* Hash determinístico com sal para não guardar senha em texto puro no localStorage */
+  function hashSecret(pwd, salt = 'medlab_v1') {
+    const str = `${salt}:${String(pwd || '')}`;
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 'h$' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  function checkSecret(pwd, stored, salt = 'medlab_v1') {
+    if (!stored) return true;
+    return stored.startsWith('h$') ? hashSecret(pwd, salt) === stored : stored === pwd;
+  }
+
   function seedDemoAccount() {
     let t = titular();
     if (!t) {
       const id = uid('p');
-      t = { id, titular: true, parentesco: 'Titular', nome: 'Maria da Silva', cpf: '52998224725', senha: '1234', nascimento: '1986-04-15', celular: '81998765432', convenio: 'Hapvida', carteirinha: '88492011' };
+      t = { id, titular: true, parentesco: 'Titular', nome: 'Maria da Silva', cpf: '52998224725', senha: hashSecret('1234', '52998224725'), nascimento: '1986-04-15', celular: '81998765432', convenio: 'Hapvida', carteirinha: '88492011' };
       state.profiles = [t];
       state.consent = { aceitoEm: Date.now(), versao: '1.0', comunicacoes: true, compartilharMedico: true };
       seedResults(id);
-    } else {
-      state.profiles = [t];
     }
     if (!state.appointments.some(a => a.status === 'agendado' && a.profileId === t.id)) {
       const amanha = new Date(); amanha.setDate(amanha.getDate() + 1);
@@ -256,6 +269,6 @@
     state, save, reset, uid, esc, money, pad, isoDate, parseISO, fmtDate, fmtDateLong, fmtDateTime,
     DIAS, DIAS_CURTOS, MESES, apptDate, onlyDigits, maskCPF, maskPhone, validCPF, hideCPF, age,
     exam, activeProfile, titular, cartSummary, checkupPrice, notify, availableSlots, fastingStart,
-    seedResults, seedDemoAccount, resultReady, resultRows, resultHistory
+    seedResults, seedDemoAccount, resultReady, resultRows, resultHistory, hashSecret, checkSecret
   };
 })();

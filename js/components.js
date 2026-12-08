@@ -137,34 +137,9 @@
       </label>`;
     },
 
-    /* QR Code visual determinístico em SVG (21×21 módulos) */
+    /* QR Code padrão ISO-18004 escaneável em SVG */
     qrCode(text, size = 168) {
-      const n = 21;
-      let seed = 2166136261;
-      for (let i = 0; i < text.length; i++) seed = Math.imul(seed ^ text.charCodeAt(i), 16777619) >>> 0;
-      const rand = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return (seed >>> 24) & 1; };
-      const cells = Array.from({ length: n }, () => Array(n).fill(0));
-      const finder = (r0, c0) => {
-        for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
-          const rr = r0 + r, cc = c0 + c;
-          if (rr < 0 || rr >= n || cc < 0 || cc >= n) continue;
-          const border = r === 0 || r === 6 || c === 0 || c === 6;
-          const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-          const outer = r === -1 || r === 7 || c === -1 || c === 7;
-          cells[rr][cc] = outer ? 0 : (border || inner ? 1 : 0);
-        }
-      };
-      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) cells[r][c] = rand();
-      finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
-      for (let i = 8; i < n - 8; i++) { cells[6][i] = i % 2 === 0 ? 1 : 0; cells[i][6] = i % 2 === 0 ? 1 : 0; }
-      let rects = '';
-      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-        if (cells[r][c]) rects += `<rect x="${c + 2}" y="${r + 2}" width="1" height="1"/>`;
-      }
-      return `<svg class="qr-svg" width="${size}" height="${size}" viewBox="0 0 ${n + 4} ${n + 4}" role="img" aria-label="QR Code ${S().esc(text)}">
-        <rect width="${n + 4}" height="${n + 4}" rx="1.5" fill="#FFFFFF"/>
-        <g fill="#0F172A">${rects}</g>
-      </svg>`;
+      return MEDLAB.qr ? MEDLAB.qr.toSVG(text, size) : '';
     },
 
     /* Gráfico de evolução clínica em SVG */

@@ -446,7 +446,7 @@
     S.state.cart = [];
     S.state.pixPaid = null;
     S.save(); resetFlow();
-    fetch('/api/agendamentos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: a.id, paciente: p.nome, data: a.data, hora: a.hora, modalidade: a.modalidade, jejum: s.jejum }) }).catch(() => {});
+    fetch('/api/agendamentos', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Medlab-Client': 'medlab-pwa-v1' }, body: JSON.stringify({ id: a.id, paciente: p.nome, data: a.data, hora: a.hora, modalidade: a.modalidade, jejum: s.jejum }) }).catch(() => {});
     S.notify('Agendamento confirmado ✅', `${S.fmtDate(a.data)} às ${a.hora} · código ${a.codigo}`, '#/agendar/comprovante/' + a.id);
     location.hash = '#/agendar/comprovante/' + a.id;
   };
@@ -507,7 +507,7 @@
     if (!await UI.confirm('Cancelar agendamento?', 'O horário será liberado para outro paciente. Você pode agendar de novo quando quiser.', 'Cancelar agendamento', true)) return;
     const a = S.state.appointments.find(x => x.id === b.dataset.id);
     a.status = 'cancelado'; S.save();
-    fetch(`/api/agendamentos/${a.id}/cancelar`, { method: 'POST' }).catch(() => {});
+    fetch(`/api/agendamentos/${a.id}/cancelar`, { method: 'POST', headers: { 'X-Medlab-Client': 'medlab-pwa-v1' } }).catch(() => {});
     UI.toast('Agendamento cancelado.', 'info'); MEDLAB.app.render();
   };
 

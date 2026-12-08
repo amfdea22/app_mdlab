@@ -138,8 +138,14 @@
           </a>
         </div>
 
-        <div class="section-head"><h3>Check-ups mais procurados</h3><a href="#/inicio/checkups">Ver todos</a></div>
-        <div class="carousel-viewport" aria-label="Check-ups mais procurados">
+        <div class="section-head">
+          <h3>Check-ups mais procurados</h3>
+          <div class="carousel-ctrl">
+            <button class="carousel-pause-btn" data-action="toggleCarousel" aria-pressed="false">Pausar</button>
+            <a href="#/inicio/checkups">Ver todos</a>
+          </div>
+        </div>
+        <div id="checkupCarousel" class="carousel-viewport" aria-label="Check-ups mais procurados">
           <div class="carousel-track">
             ${[0, 1].map(dup => D.checkups.map(c => { const pr = S.checkupPrice(c); return `
               <a class="checkup-mini" href="#/inicio/checkups#${c.id}" ${dup ? 'aria-hidden="true" tabindex="-1"' : ''}>
@@ -156,12 +162,17 @@
               </a>`; }).join('')).join('')}
           </div>
         </div>
-
-        <div class="section-head"><h3>Exames da semana</h3><a href="#/inicio/buscar">Catálogo</a></div>
-        <div class="stack">${populares.map(C.examCard).join('')}</div>
       `
     };
   });
+
+  actions.toggleCarousel = (btn) => {
+    const vp = document.getElementById('checkupCarousel');
+    if (!vp) return;
+    const paused = vp.classList.toggle('paused');
+    btn.setAttribute('aria-pressed', paused);
+    btn.textContent = paused ? 'Continuar' : 'Pausar';
+  };
 
   actions.homeSearch = (form) => {
     const q = form.q.value.trim();
@@ -397,7 +408,7 @@
       examesSugeridos: pool[S.state.guias.length % pool.length]
     });
     const prof = S.activeProfile();
-    fetch('/api/guias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paciente: prof ? prof.nome : 'Paciente', obs }) }).catch(() => {});
+    fetch('/api/guias', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Medlab-Client': 'medlab-pwa-v1' }, body: JSON.stringify({ paciente: prof ? prof.nome : 'Paciente', obs }) }).catch(() => {});
     MEDLAB.tmp.guia = null; S.save();
     MEDLAB.ui.toast('Guia enviada! A recepção vai montar seu orçamento.');
     MEDLAB.app.render();
@@ -692,7 +703,7 @@
     if (!S.validCPF(cpf)) return err('CPF inválido. Confira os números.');
     const t = S.titular();
     if (!t || t.cpf !== cpf) return err('CPF não encontrado neste aparelho. Crie sua conta ou use a conta demo.');
-    if (t.senha && f.senha !== t.senha) return err('Senha incorreta. Tente novamente ou use o Código rápido.');
+    if (t.senha && !S.checkSecret(f.senha, t.senha, t.cpf)) return err('Senha incorreta. Tente novamente ou use o Código rápido.');
     S.state.loggedIn = true;
     S.state.activeProfileId = t.id;
     S.save();
@@ -758,8 +769,9 @@
     if (!f.senha || f.senha.length < 4) return err('Crie uma senha com pelo menos 4 caracteres.');
     if (!form.lgpd.checked) return err('É necessário aceitar o Termo de Consentimento.');
     const id = S.uid('p');
+    const cpfClean = S.onlyDigits(f.cpf);
     S.state.profiles = S.state.profiles.filter(p => !p.titular);
-    S.state.profiles.unshift({ id, titular: true, parentesco: 'Titular', nome: f.nome.trim(), cpf: S.onlyDigits(f.cpf), senha: f.senha, nascimento: f.nascimento, celular: S.onlyDigits(f.celular), convenio: f.convenio, carteirinha: f.carteirinha });
+    S.state.profiles.unshift({ id, titular: true, parentesco: 'Titular', nome: f.nome.trim(), cpf: cpfClean, senha: S.hashSecret(f.senha, cpfClean), nascimento: f.nascimento, celular: S.onlyDigits(f.celular), convenio: f.convenio, carteirinha: f.carteirinha });
     S.state.loggedIn = true;
     S.state.activeProfileId = id;
     S.state.consent = { aceitoEm: Date.now(), versao: '1.0', comunicacoes: !!form.comunicacoes.checked, compartilharMedico: true };
