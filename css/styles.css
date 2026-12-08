@@ -156,22 +156,22 @@ h3 { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; g
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ---------------- Bottom Nav (Floating Modern Dock) ---------------- */
+/* ---------------- Bottom Nav (Floating Modern Blue Dock) ---------------- */
 .bottom-nav {
   position: fixed;
   bottom: calc(0.7rem + env(safe-area-inset-bottom, 0px));
   left: 50%; transform: translateX(-50%);
   width: calc(100% - 1.5rem); max-width: 452px;
   z-index: 25;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: linear-gradient(135deg, rgba(8, 47, 84, 0.96) 0%, rgba(15, 76, 129, 0.96) 100%);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(186, 230, 253, 0.22);
   border-radius: 26px;
   display: grid; grid-template-columns: repeat(5, 1fr);
   gap: 0.2rem;
   padding: 0.35rem;
-  box-shadow: 0 12px 32px rgba(8, 47, 84, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: 0 14px 34px rgba(8, 47, 84, 0.34), 0 2px 8px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 .bottom-nav[hidden] { display: none; }
 
@@ -179,18 +179,18 @@ h3 { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; g
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 0.18rem; padding: 0.5rem 0.2rem;
-  border-radius: 20px; color: #64748B;
+  border-radius: 20px; color: #BAE6FD;
   font-size: 0.68rem; font-weight: 700; letter-spacing: 0.01em;
   transition: color 0.2s ease, background 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.15s ease, box-shadow 0.25s ease;
 }
-.tab:hover { color: var(--blue); }
+.tab:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.1); }
 .tab:active { transform: scale(0.94); }
 .tab-ico .ico { width: 1.2rem; height: 1.2rem; stroke-width: 1.9; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
 
 .tab.active {
-  color: #FFFFFF;
-  background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 50%, var(--accent) 100%);
-  box-shadow: 0 6px 16px rgba(15, 76, 129, 0.34);
+  color: var(--blue-dark);
+  background: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
   font-weight: 800;
 }
 .tab.active .tab-ico .ico { transform: translateY(-1px); stroke-width: 2.2; }
