@@ -39,10 +39,7 @@
               : `<p class="fast-big">Seus exames não exigem jejum</p>`}
         </div>` : `<div class="banner banner-amber"><span><small class="kicker">Orientação clínica</small><strong>Dúvida sobre o tempo de jejum?</strong><small>Consulte as regras por exame abaixo antes de sair de casa.</small></span></div>`}
         ${C.menuList(MEDLAB.SITEMAP[1].itens)}
-        <div class="row no-print">
-          <button class="btn btn-primario grow" data-action="baixarPreparoPDF" data-tipo="completo">${I.download} Baixar PDF dos preparos</button>
-          <button class="btn btn-secundario" data-action="imprimirPreparo">Imprimir</button>
-        </div>`,
+        <button class="btn btn-primario btn-block no-print" data-action="baixarPreparoPDF" data-tipo="completo">${I.download} Baixar PDF dos preparos</button>`,
       mount() {
         if (!f) return;
         const upd = () => {
