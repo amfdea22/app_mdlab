@@ -333,9 +333,15 @@
           <div class="row-between">${C.statusChip(stt)}<small class="muted">${S.fmtDateTime(g.enviadaEm)}</small></div>
           ${stt === 'orcada' ? `<p><strong>${s.items.length} exames · ${S.money(s.total)}</strong></p>
             <small class="muted">${s.items.map(e => e.nome).join(', ')}</small>
-            <button class="btn btn-sm btn-primario" data-action="guiaAddCart" data-id="${g.id}">${I.cart} Usar este orçamento</button>`
+            <div class="row mt-sm">
+              <button class="btn btn-sm btn-primario" data-action="guiaAddCart" data-id="${g.id}">Usar este orçamento</button>
+              <button class="btn btn-sm btn-perigo-sec" data-action="guiaExcluir" data-id="${g.id}">Excluir</button>
+            </div>`
           : `<p class="muted">${stt === 'enviada' ? 'Recebida. Aguardando a recepção…' : 'A recepção está lendo seu pedido médico…'}</p>
-             <div class="progress"><span style="width:${stt === 'enviada' ? 33 : 66}%"></span></div>`}
+             <div class="progress"><span style="width:${stt === 'enviada' ? 33 : 66}%"></span></div>
+             <div class="row mt-sm">
+               <button class="btn btn-sm btn-perigo-sec" data-action="guiaExcluir" data-id="${g.id}">Excluir</button>
+             </div>`}
         </div>
       </div>`;
     }).join('');
@@ -400,6 +406,13 @@
     const g = S.state.guias.find(x => x.id === btn.dataset.id);
     g.examesSugeridos.forEach(id => { if (!S.state.cart.includes(id)) S.state.cart.push(id); });
     S.save(); location.hash = '#/orcamento';
+  };
+  actions.guiaExcluir = async (btn) => {
+    if (!await MEDLAB.ui.confirm('Excluir guia e orçamento?', 'A foto da guia e o orçamento associado serão removidos desta lista.', 'Excluir', true)) return;
+    S.state.guias = S.state.guias.filter(x => x.id !== btn.dataset.id);
+    S.save();
+    MEDLAB.ui.toast('Guia excluída', 'info');
+    MEDLAB.app.render(true);
   };
 
   /* ---------------- 1.3 Convênios ---------------- */
