@@ -58,13 +58,24 @@
     const hTitle = document.getElementById('headerTitle');
     const hSub = document.getElementById('headerSub');
     const backBtn = document.getElementById('backBtn');
-    hTitle.textContent = view.title || 'MEDLAB';
-    hSub.textContent = view.sub || 'MEDLAB Diagnósticos';
+    const rawTitle = view.title || 'MEDLAB';
+    const codeMatch = rawTitle.match(/^(\d+\.\d+)\s+(.+)$/);
+    hTitle.textContent = codeMatch ? codeMatch[2] : rawTitle;
+    hSub.textContent = codeMatch
+      ? `${codeMatch[1]} · ${view.sub || 'MEDLAB Diagnósticos'}`
+      : (view.sub || 'MEDLAB Diagnósticos');
     if (view.back) {
       backBtn.hidden = false;
       backBtn.setAttribute('href', view.back);
     } else {
       backBtn.hidden = true;
+    }
+
+    // Transição suave entre telas (respeita reduced-motion)
+    if (!keepScroll) {
+      main.classList.remove('view-enter');
+      void main.offsetWidth;
+      main.classList.add('view-enter');
     }
 
     // Bottom Tab Bar
