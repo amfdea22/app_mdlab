@@ -1063,7 +1063,18 @@ html.dark-mode .notif.unread { background: #17253D; border-color: #38BDF8; }
   border-color: #FECACA; color: #FFFFFF;
   box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45);
 }
-.a11y-bar-link { font-size: 0.76rem; font-weight: 700; color: #BAE6FD; text-decoration: underline; }
+.a11y-bar-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0.42rem 0.9rem; border-radius: 999px;
+  border: 1.5px solid rgba(186, 230, 253, 0.55);
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  color: #FFFFFF; font-size: 0.8rem; font-weight: 700;
+  text-decoration: none; letter-spacing: 0.01em;
+  transition: background 0.15s, border-color 0.15s, transform 0.12s;
+}
+.a11y-bar-link:hover { background: rgba(255, 255, 255, 0.24); border-color: #BAE6FD; }
+.a11y-bar-link:active { transform: scale(0.97); }
 
 .color-sample { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-top: 0.2rem; }
 .color-sample span {

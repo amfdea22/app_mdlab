@@ -1,4 +1,4 @@
-const CACHE = 'medlab-v10';
+const CACHE = 'medlab-v11';
 const ASSETS = [
   './',
   './index.html',
