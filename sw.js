@@ -1,4 +1,4 @@
-const CACHE = 'medlab-v15';
+const CACHE = 'medlab-v16';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,6 @@ const ASSETS = [
   './js/screens-inicio.js',
   './js/screens-preparo-agendar.js',
   './js/screens-laudos-perfil.js',
-  './js/copilot.js',
   './img/hero-lab.jpg',
   './img/unidade-medlab.jpg',
   './img/coleta-domiciliar.jpg',

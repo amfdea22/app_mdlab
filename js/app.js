@@ -133,7 +133,6 @@
         </a>`;
       }
     }
-    MEDLAB.copilot && MEDLAB.copilot.syncFab();
   }
 
   let vlibrasLoaded = false;
