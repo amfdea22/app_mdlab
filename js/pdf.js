@@ -194,5 +194,46 @@
     return build(pages);
   }
 
-  MEDLAB.pdf = { laudoPDF, preparoPDF };
+  function comprovantePDF(appt, profile) {
+    const S = MEDLAB.store, U = MEDLAB.data.unidade;
+    const s = S.cartSummary(appt.exames), ini = S.fastingStart(appt);
+    const p = Page();
+    pdfHeader(p, 'COMPROVANTE DE COLETA', 'CÓDIGO ' + appt.codigo);
+
+    let y = 740;
+    p.rect(40, y - 58, 515, 68, LIGHT);
+    p.text(52, y - 10, 'Paciente: ' + (profile ? profile.nome : '-'), 11, true);
+    p.text(52, y - 26, 'Data e horário: ' + S.fmtDateLong(appt.data) + ' às ' + appt.hora, 10, true, BLUE);
+    p.text(52, y - 42, 'Local: ' + (appt.modalidade === 'unidade' ? U.nome + ' - ' + U.endereco : `${appt.endereco.rua}, ${appt.endereco.numero} - ${appt.endereco.bairro}`), 9, false, GRAY);
+    p.text(52, y - 54, 'Status: ' + appt.status.toUpperCase() + (appt.pagoPix ? '  |  PRÉ-PAGO VIA PIX' : ''), 9, true, appt.pagoPix ? [0.08, 0.5, 0.24] : BLUE);
+    y -= 86;
+
+    p.text(40, y, 'EXAMES AGENDADOS', 10, true, BLUE);
+    y -= 7; p.line(40, y, 555, y, BLUE, 0.8); y -= 16;
+    s.items.forEach(e => {
+      p.text(40, y, '- ' + e.nome, 10);
+      p.text(470, y, S.money(e.preco), 10, true);
+      y -= 16;
+    });
+    if (appt.taxa) {
+      p.text(40, y, '- Taxa de coleta domiciliar', 10);
+      p.text(470, y, S.money(appt.taxa), 10, true);
+      y -= 16;
+    }
+    p.line(40, y + 6, 555, y + 6);
+    y -= 10;
+    p.text(40, y, 'TOTAL ESTIMADO', 10, true, BLUE);
+    p.text(470, y, S.money(s.total + (appt.taxa || 0)), 11, true, BLUE);
+    y -= 28;
+
+    p.rect(40, y - 42, 515, 50, LIGHT);
+    p.text(52, y - 10, 'PREPARO E DOCUMENTOS', 10, true, BLUE);
+    p.text(52, y - 24, ini ? `Jejum de ${s.jejum}h: iniciar às ${S.pad(ini.getHours())}:${S.pad(ini.getMinutes())} de ${S.DIAS[ini.getDay()]} (${S.fmtDate(ini)}). Água liberada.` : 'Estes exames não exigem jejum obrigatório.', 9);
+    p.text(52, y - 37, 'Leve documento oficial com foto, pedido médico e carteirinha do convênio (se houver).', 9, false, GRAY);
+
+    pdfFooter(p);
+    return build([p]);
+  }
+
+  MEDLAB.pdf = { laudoPDF, preparoPDF, comprovantePDF };
 })();

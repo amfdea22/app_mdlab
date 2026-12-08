@@ -479,16 +479,34 @@
           <div class="row-between total"><span>Total estimado</span><span>${S.money(s.total + (a.taxa || 0))}</span></div>
         </div>
         ${a.status === 'agendado' ? `
-        <div class="card fasting-card ${ini ? '' : 'nofast'}">${ini ? `<p class="fast-big">${I.clock} Jejum a partir de <b>${hm(ini)}</b></p><small>${S.DIAS[ini.getDay()]}, ${S.fmtDate(ini)} · 💧 água liberada</small>` : `<p class="fast-big">${I.check} Sem jejum</p>`}</div>
-        <a class="card row" href="#/preparo/checklist">${I.list}<span class="grow"><strong>Checklist pré-exame</strong><small class="muted">${ok} de ${items.length} confirmados</small></span>${I.chevron}</a>
-        <div class="btn-grid">
+        <div class="card fasting-card ${ini ? '' : 'nofast'}">${ini ? `<p class="fast-big">Jejum a partir de <b>${hm(ini)}</b></p><small>${S.DIAS[ini.getDay()]}, ${S.fmtDate(ini)} · água liberada</small>` : `<p class="fast-big">Sem jejum obrigatório</p>`}</div>
+        <a class="card row no-print" href="#/preparo/checklist">${I.list}<span class="grow"><strong>Checklist pré-exame</strong><small class="muted">${ok} de ${items.length} confirmados</small></span>${I.chevron}</a>
+        <div class="row no-print">
+          <button class="btn btn-primario grow" data-action="baixarComprovantePDF" data-id="${a.id}">${I.download} Baixar PDF</button>
+          <button class="btn btn-secundario" data-action="imprimirComprovante">Imprimir</button>
+        </div>
+        <div class="btn-grid no-print">
           <button class="btn btn-secundario" data-action="addCalendar" data-id="${a.id}">${I.calendar} Salvar na agenda</button>
           ${a.modalidade === 'unidade' ? `<a class="btn btn-secundario" href="${D.unidade.mapsUrl}" target="_blank" rel="noopener">${I.pin} Como chegar</a>` : `<a class="btn btn-secundario" href="#/perfil/ajuda">${I.whatsapp} Falar c/ equipe</a>`}
           <a class="btn btn-secundario" href="#/agendar/reagendar/${a.id}">${I.clock} Reagendar</a>
           <button class="btn btn-perigo-sec" data-action="cancelAppt" data-id="${a.id}">${I.x} Cancelar</button>
-        </div>` : ''}`
+        </div>` : `
+        <div class="row no-print">
+          <button class="btn btn-primario grow" data-action="baixarComprovantePDF" data-id="${a.id}">${I.download} Baixar PDF</button>
+          <button class="btn btn-secundario" data-action="imprimirComprovante">Imprimir</button>
+        </div>`}`
     };
   });
+
+  actions.baixarComprovantePDF = (b) => {
+    const a = S.state.appointments.find(x => x.id === b.dataset.id);
+    if (!a) return;
+    const p = S.state.profiles.find(x => x.id === a.profileId);
+    const blob = MEDLAB.pdf.comprovantePDF(a, p);
+    MEDLAB.app.download(blob, `comprovante-medlab-${a.codigo}.pdf`);
+    UI.toast('Comprovante em PDF salvo no dispositivo');
+  };
+  actions.imprimirComprovante = () => window.print();
 
   actions.addCalendar = (b) => {
     const a = S.state.appointments.find(x => x.id === b.dataset.id);

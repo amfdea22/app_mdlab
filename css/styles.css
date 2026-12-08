@@ -1179,6 +1179,16 @@ html.cb-deuteranopia .app-main, html.cb-deuteranopia .app-header, html.cb-deuter
 html.cb-tritanopia .app-main, html.cb-tritanopia .app-header, html.cb-tritanopia .bottom-nav, html.cb-tritanopia .cart-bar { filter: url('#cb-tritanopia'); }
 html.cb-mono .app-main, html.cb-mono .app-header, html.cb-mono .bottom-nav, html.cb-mono .cart-bar { filter: grayscale(100%); }
 
+html.vlibras-off [vw],
+html.vlibras-off [vw-access-button],
+html.vlibras-off [vw-plugin-wrapper],
+html.vlibras-off [id^="vlibras"],
+html.vlibras-off .vw-access-button {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 /* ---------------- Modos de Acessibilidade (5.3) ---------------- */
 html.simplified .sec { display: none !important; }
 

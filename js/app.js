@@ -137,6 +137,7 @@
 
   let vlibrasLoaded = false;
   function syncVLibras(enabled) {
+    document.documentElement.classList.toggle('vlibras-off', !enabled);
     let host = document.getElementById('vlibrasHost');
     if (enabled) {
       if (!host) {
@@ -148,6 +149,7 @@
         document.body.appendChild(host);
       }
       host.hidden = false;
+      host.style.removeProperty('display');
       if (!vlibrasLoaded && navigator.onLine) {
         vlibrasLoaded = true;
         const sc = document.createElement('script');
@@ -155,8 +157,17 @@
         sc.onload = () => { try { new window.VLibras.Widget('https://vlibras.gov.br/app'); } catch (e) { /* */ } };
         document.body.appendChild(sc);
       }
-    } else if (host) {
-      host.hidden = true;
+    } else {
+      document.querySelectorAll('[id^="vlibras"], [vw], [vw-access-button], [vw-plugin-wrapper]').forEach(el => {
+        el.hidden = true;
+        el.style.setProperty('display', 'none', 'important');
+      });
+    }
+    if (enabled) {
+      document.querySelectorAll('[id^="vlibras"]').forEach(el => {
+        el.hidden = false;
+        el.style.removeProperty('display');
+      });
     }
   }
 
