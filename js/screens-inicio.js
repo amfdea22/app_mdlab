@@ -554,11 +554,22 @@
         <button class="btn btn-texto btn-block" data-action="cartClear">Limpar orçamento</button>`
     };
   });
+  function crc16ccitt(str) {
+    let crc = 0xFFFF;
+    for (let i = 0; i < str.length; i++) {
+      crc ^= str.charCodeAt(i) << 8;
+      for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+      crc &= 0xFFFF;
+    }
+    return crc.toString(16).toUpperCase().padStart(4, '0');
+  }
+
   actions.abrirPix = async () => {
     const s = S.cartSummary();
     const txid = 'MEDLAB' + Date.now().toString(36).slice(-6).toUpperCase();
     const valorStr = s.total.toFixed(2);
-    const pixCode = `00020126420014br.gov.bcb.pix0120pix@medlab.recife.br52040000530398654${String(valorStr.length).padStart(2, '0')}${valorStr}5802BR5919MEDLAB DIAGNOSTICOS6006RECIFE62${String(txid.length + 4).padStart(2, '0')}05${String(txid.length).padStart(2, '0')}${txid}6304A1B2`;
+    const base = `00020126420014br.gov.bcb.pix0120pix@medlab.recife.br52040000530398654${String(valorStr.length).padStart(2, '0')}${valorStr}5802BR5919MEDLAB DIAGNOSTICOS6006RECIFE62${String(txid.length + 4).padStart(2, '0')}05${String(txid.length).padStart(2, '0')}${txid}6304`;
+    const pixCode = base + crc16ccitt(base);
     const ok = await MEDLAB.ui.modal({
       titulo: 'Pix Copia e Cola',
       html: `

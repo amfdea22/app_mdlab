@@ -1197,6 +1197,12 @@ html.high-contrast .menu-item,
 html.high-contrast .quick,
 html.high-contrast .bottom-nav,
 html.high-contrast .btn-secundario { border-width: 2px; border-color: #0F172A; }
+html.high-contrast .quick,
+html.high-contrast .quick-amber { background: #FFFFFF; border-bottom-width: 4px; }
+html.high-contrast .quick strong,
+html.high-contrast .quick-cta { color: #000000; }
+html.high-contrast .quick-badge { background: #002B5B; color: #FFFFFF; }
+html.high-contrast .quick-arrow { background: #000000; color: #FFFFFF; }
 
 html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::after {
   transition: none !important; animation: none !important; scroll-behavior: auto !important;
