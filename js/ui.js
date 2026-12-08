@@ -37,7 +37,7 @@
     stop() {
       if (this.supported()) window.speechSynthesis.cancel();
       const btn = document.getElementById('ttsToggleBtn');
-      if (btn) btn.textContent = 'Ouvir esta tela';
+      if (btn) { btn.textContent = 'Ouvir esta tela'; btn.classList.remove('speaking'); }
     },
     speak(text) {
       if (!this.supported()) { toast('Leitura por voz indisponível neste navegador.', 'info'); return; }
@@ -47,8 +47,8 @@
       u.lang = 'pt-BR';
       u.rate = s.vozVelocidade || 1;
       const btn = document.getElementById('ttsToggleBtn');
-      u.onstart = () => { if (btn) btn.textContent = 'Parar leitura'; };
-      u.onend = u.onerror = () => { if (btn) btn.textContent = 'Ouvir esta tela'; };
+      u.onstart = () => { if (btn) { btn.textContent = 'Parar leitura'; btn.classList.add('speaking'); } };
+      u.onend = u.onerror = () => { if (btn) { btn.textContent = 'Ouvir esta tela'; btn.classList.remove('speaking'); } };
       window.speechSynthesis.speak(u);
     },
     readPage() {
