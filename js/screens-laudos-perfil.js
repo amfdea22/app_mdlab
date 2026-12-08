@@ -258,6 +258,7 @@
           ${C.toggle('quickDark', 'Modo escuro (Noturno)', !!st.settings.dark, 'a11yDark', 'Visual confortável para conferência do jejum à noite')}
         </div>
         ${C.menuList(MEDLAB.SITEMAP[4].itens)}
+        <a class="btn btn-secundario btn-block" href="#/agentes">Painel de Agentes (Back-end)</a>
         <a class="btn btn-secundario btn-block" href="#/boas-vindas">Rever apresentação de boas-vindas</a>
         ${p ? `<button class="btn btn-perigo-sec btn-block" data-action="sairConta">Sair da conta</button>` : ''}
         <p class="center muted small-note">MEDLAB Diagnósticos · Brasília Teimosa, Recife (PE)<br>Protótipo funcional v1.1 · Dados salvos localmente</p>`
@@ -580,4 +581,76 @@
         <div class="stack">${D.faq.map(([q, a]) => `<details class="card faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`
     };
   });
+
+  /* ---------------- Painel Operacional de Agentes (Back-end) ---------------- */
+  function renderAgentsPanel(data) {
+    const host = document.getElementById('agentsHost');
+    if (!host) return;
+    if (!data) {
+      host.innerHTML = `<div class="banner banner-amber"><span><small class="kicker">Back-end offline</small><strong>Servidor Node.js não conectado</strong><small>Execute <code>node server.js</code> na pasta do projeto para ativar os 4 agentes em tempo real.</small></span></div>`;
+      return;
+    }
+    const chipTipo = { ok: 'chip-green', warn: 'chip-amber', info: 'chip-blue' };
+    host.innerHTML = `
+      <div class="banner banner-green">
+        <span><small class="kicker">Back-end Node.js ativo</small><strong>4 Agentes autônomos operando</strong>
+        <small>Uptime: ${data.uptimeSec}s · ${data.stats.agendamentosAtivos} agendamento(s) · ${data.stats.laudosProntos} laudo(s) prontos</small></span>
+        <button class="btn btn-sm btn-secundario" data-action="reloadAgents">Atualizar</button>
+      </div>
+      <div class="stack">
+        ${data.agents.map(ag => `
+          <div class="card agent-card">
+            <div class="row-between">
+              <div><small class="kicker">${esc(ag.id)}</small><strong>${esc(ag.nome)}</strong></div>
+              <span class="chip chip-green">Ativo</span>
+            </div>
+            <p class="muted small-txt">${esc(ag.papel)}</p>
+            <div class="row-between">
+              <small class="muted">${ag.runs} execuções · ${ag.handled} ações</small>
+              <button class="btn btn-sm btn-primario" data-action="runBackendAgent" data-id="${ag.id}">Executar agora</button>
+            </div>
+          </div>`).join('')}
+      </div>
+      <div class="section-head"><h3>Log de eventos em tempo real</h3><small class="muted">${data.events.length} registro(s)</small></div>
+      <div class="stack">
+        ${data.events.slice(0, 12).map(ev => `
+          <div class="card event-row">
+            <div class="row-between"><span class="chip ${chipTipo[ev.tipo] || 'chip-blue'}">${esc(ev.agentId)}</span><small class="muted">${S.fmtDateTime(ev.ts)}</small></div>
+            <p class="small-txt">${esc(ev.mensagem)}</p>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  async function fetchAgents() {
+    try {
+      const r = await fetch('/api/agents', { cache: 'no-store' });
+      if (!r.ok) throw new Error('offline');
+      renderAgentsPanel(await r.json());
+    } catch (e) {
+      renderAgentsPanel(null);
+    }
+  }
+
+  route('/agentes', () => ({
+    title: 'Agentes Back-end', sub: 'Automação operacional MEDLAB', tab: 'perfil', back: '#/perfil',
+    html: `<div id="agentsHost" class="stack"><div class="card"><p class="muted">Conectando aos agentes do back-end...</p></div></div>`,
+    mount() {
+      fetchAgents();
+      const t = setInterval(fetchAgents, 8000);
+      return () => clearInterval(t);
+    }
+  }));
+
+  actions.reloadAgents = () => fetchAgents();
+  actions.runBackendAgent = async (b) => {
+    try {
+      const r = await fetch(`/api/agents/${b.dataset.id}/run`, { method: 'POST' });
+      if (!r.ok) throw new Error();
+      const d = await r.json();
+      UI.toast(`${d.agent.nome} executado`);
+      renderAgentsPanel(d.summary);
+    } catch (e) {
+      UI.toast('Não foi possível acionar o agente. Verifique o servidor Node.js.', 'erro');
+    }
+  };
 })();

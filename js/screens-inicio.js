@@ -382,11 +382,14 @@
   actions.guiaEnviar = () => {
     const pend = MEDLAB.tmp.guia; if (!pend) return;
     const pool = [['hemograma', 'glicemia', 'lipidico', 'triglicerides', 'tsh'], ['hemograma', 'eas', 'epf', 'ferritina'], ['glicemia', 'glicada', 'creatinina', 'ureia']];
+    const obs = (document.getElementById('guiaObs') || {}).value || '';
     S.state.guias.push({
       id: S.uid('g'), profileId: S.state.activeProfileId, imagem: pend.dataUrl,
-      obs: (document.getElementById('guiaObs') || {}).value || '', enviadaEm: Date.now(),
+      obs, enviadaEm: Date.now(),
       examesSugeridos: pool[S.state.guias.length % pool.length]
     });
+    const prof = S.activeProfile();
+    fetch('/api/guias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paciente: prof ? prof.nome : 'Paciente', obs }) }).catch(() => {});
     MEDLAB.tmp.guia = null; S.save();
     MEDLAB.ui.toast('Guia enviada! A recepção vai montar seu orçamento.');
     MEDLAB.app.render();
