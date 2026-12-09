@@ -8,7 +8,7 @@
     version: 1,
     seenOnboarding: false,
     loggedIn: false,
-    profiles: [],            // [{id, nome, cpf, senha, nascimento, celular, convenio, carteirinha, parentesco, titular}]
+    profiles: [],            // [{id, nome, cpf, email, senha, nascimento, celular, convenio, carteirinha, parentesco, titular}]
     activeProfileId: null,
     consent: null,           // {aceitoEm, versao, compartilharMedico, comunicacoes}
     auth: { verifiedCpf: null, verifiedAt: null },
@@ -240,11 +240,29 @@
     return stored.startsWith('h$') ? hashSecret(pwd, salt) === stored : stored === pwd;
   }
 
+  function syncEmail(tipo, dados = {}) {
+    const p = activeProfile() || titular();
+    const payload = {
+      tipo,
+      destino: MEDLAB.data.unidade.email,
+      paciente: (dados.paciente || (p && p.nome) || 'Visitante'),
+      replyTo: dados.email || (p && p.email) || '',
+      assunto: dados.assunto || `MEDLAB App — ${tipo}`,
+      resumo: dados.resumo || '',
+      dados
+    };
+    return fetch('/api/email/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Medlab-Client': 'medlab-pwa-v1' },
+      body: JSON.stringify(payload)
+    }).catch(() => null);
+  }
+
   function seedDemoAccount() {
     let t = titular();
     if (!t) {
       const id = uid('p');
-      t = { id, titular: true, parentesco: 'Titular', nome: 'Maria da Silva', cpf: '52998224725', senha: hashSecret('1234', '52998224725'), nascimento: '1986-04-15', celular: '81998765432', convenio: 'Hapvida', carteirinha: '88492011' };
+      t = { id, titular: true, parentesco: 'Titular', nome: 'Maria da Silva', cpf: '52998224725', email: 'maria.silva@exemplo.com', senha: hashSecret('1234', '52998224725'), nascimento: '1986-04-15', celular: '81998765432', convenio: 'Hapvida', carteirinha: '88492011' };
       state.profiles = [t];
       state.consent = { aceitoEm: Date.now(), versao: '1.0', comunicacoes: true, compartilharMedico: true };
       seedResults(id);
@@ -269,6 +287,6 @@
     state, save, reset, uid, esc, money, pad, isoDate, parseISO, fmtDate, fmtDateLong, fmtDateTime,
     DIAS, DIAS_CURTOS, MESES, apptDate, onlyDigits, maskCPF, maskPhone, validCPF, hideCPF, age,
     exam, activeProfile, titular, cartSummary, checkupPrice, notify, availableSlots, fastingStart,
-    seedResults, seedDemoAccount, resultReady, resultRows, resultHistory, hashSecret, checkSecret
+    seedResults, seedDemoAccount, resultReady, resultRows, resultHistory, hashSecret, checkSecret, syncEmail
   };
 })();

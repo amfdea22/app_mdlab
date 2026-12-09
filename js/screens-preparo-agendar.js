@@ -447,6 +447,7 @@
     S.state.pixPaid = null;
     S.save(); resetFlow();
     fetch('/api/agendamentos', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Medlab-Client': 'medlab-pwa-v1' }, body: JSON.stringify({ id: a.id, paciente: p.nome, data: a.data, hora: a.hora, modalidade: a.modalidade, jejum: s.jejum }) }).catch(() => {});
+    S.syncEmail('agendamento_confirmado', { paciente: p.nome, email: p.email, assunto: `Agendamento ${a.codigo} — ${S.fmtDate(a.data)} às ${a.hora}`, resumo: `${s.items.map(e => e.nome).join(', ')} (${a.modalidade})` });
     S.notify('Agendamento confirmado ✅', `${S.fmtDate(a.data)} às ${a.hora} · código ${a.codigo}`, '#/agendar/comprovante/' + a.id);
     location.hash = '#/agendar/comprovante/' + a.id;
   };
@@ -477,6 +478,7 @@
           <div class="ticket-sep"></div>
           <ul class="ticket-list">${s.items.map(e => `<li>${esc(e.nome)}</li>`).join('')}</ul>
           <div class="row-between total"><span>Total estimado</span><span>${S.money(s.total + (a.taxa || 0))}</span></div>
+          <small class="muted">Sincronizado com ${esc(D.unidade.email)}</small>
         </div>
         ${a.status === 'agendado' ? `
         <div class="card fasting-card ${ini ? '' : 'nofast'}">${ini ? `<p class="fast-big">Jejum a partir de <b>${hm(ini)}</b></p><small>${S.DIAS[ini.getDay()]}, ${S.fmtDate(ini)} · água liberada</small>` : `<p class="fast-big">Sem jejum obrigatório</p>`}</div>
@@ -526,6 +528,7 @@
     const a = S.state.appointments.find(x => x.id === b.dataset.id);
     a.status = 'cancelado'; S.save();
     fetch(`/api/agendamentos/${a.id}/cancelar`, { method: 'POST', headers: { 'X-Medlab-Client': 'medlab-pwa-v1' } }).catch(() => {});
+    S.syncEmail('agendamento_cancelado', { assunto: `Cancelamento ${a.codigo} — ${S.fmtDate(a.data)} às ${a.hora}` });
     UI.toast('Agendamento cancelado.', 'info'); MEDLAB.app.render();
   };
 
@@ -546,6 +549,7 @@
     a.data = o.data; a.hora = o.hora;
     Object.keys(S.state.reminders.sent).filter(k => k.startsWith(a.id)).forEach(k => delete S.state.reminders.sent[k]);
     S.save(); MEDLAB.tmp.resched = null;
+    S.syncEmail('agendamento_reagendado', { assunto: `Reagendamento ${a.codigo} — ${S.fmtDate(a.data)} às ${a.hora}` });
     UI.toast('Agendamento remarcado ✓'); location.hash = '#/agendar/comprovante/' + a.id;
   };
 

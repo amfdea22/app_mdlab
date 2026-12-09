@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DB_PATH = path.join(__dirname, 'db.json');
+const LAB_EMAIL = 'medlabsaude@gmail.com';
 
 const CATALOGO_REF = [
   { id: 'hemograma', nome: 'Hemograma completo', preco: 18, jejum: 0 },
@@ -76,7 +77,9 @@ function defaultDB() {
       { id: 'ev_1', agentId: 'agente-agenda', tipo: 'info', mensagem: 'Agenda da Unidade Brasília Teimosa sincronizada (9 horários matinais disponíveis).', ts: now - 90000 },
       { id: 'ev_2', agentId: 'agente-triagem', tipo: 'ok', mensagem: 'Guia #g_init1 processada: 3 exames identificados (R$ 53,00).', ts: now - 60000 },
       { id: 'ev_3', agentId: 'agente-laudos', tipo: 'warn', mensagem: 'Laudo #l_init1 liberado com 1 alerta de referência para revisão médica.', ts: now - 30000 }
-    ]
+    ],
+    emailDestino: LAB_EMAIL,
+    emailOutbox: []
   };
 }
 
@@ -262,19 +265,41 @@ function cancelAgendamento(id) {
   return a;
 }
 
+function syncEmail(payload = {}) {
+  db.emailOutbox = db.emailOutbox || [];
+  const item = {
+    id: 'mail_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    destino: LAB_EMAIL,
+    replyTo: payload.replyTo || '',
+    paciente: payload.paciente || 'Visitante',
+    tipo: payload.tipo || 'formulario',
+    assunto: payload.assunto || `MEDLAB App — ${payload.tipo || 'Notificação'}`,
+    resumo: payload.resumo || '',
+    criadoEm: Date.now(),
+    status: 'sincronizado'
+  };
+  db.emailOutbox.unshift(item);
+  db.emailOutbox = db.emailOutbox.slice(0, 50);
+  logEvent('agente-triagem', 'info', `E-mail sincronizado com ${LAB_EMAIL}: ${item.assunto} (${item.paciente}).`);
+  saveDB();
+  return item;
+}
+
 function getSummary() {
   return {
     online: true,
+    emailDestino: LAB_EMAIL,
     uptimeSec: Math.floor((Date.now() - db.startedAt) / 1000),
     agents: Object.values(db.agents),
     stats: {
       guias: db.guias.length,
       agendamentosAtivos: db.agendamentos.filter(a => a.status === 'agendado').length,
       laudosProntos: db.laudos.filter(l => l.status === 'pronto').length,
+      emailsSincronizados: (db.emailOutbox || []).length,
       eventos: db.events.length
     },
     events: db.events.slice(0, 25)
   };
 }
 
-module.exports = { getSummary, runAgent, runCycle, addGuia, addAgendamento, cancelAgendamento };
+module.exports = { getSummary, runAgent, runCycle, addGuia, addAgendamento, cancelAgendamento, syncEmail };

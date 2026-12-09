@@ -179,6 +179,10 @@
               </a>`; }).join('')).join('')}
           </div>
         </div>
+
+        <a class="btn btn-ok btn-block btn-lg" target="_blank" rel="noopener" href="https://wa.me/${D.unidade.whatsapp}?text=${encodeURIComponent('Olá MEDLAB! Gostaria de atendimento pelo WhatsApp.')}">
+          ${I.whatsapp} Falar no WhatsApp
+        </a>
       `
     };
   });
@@ -426,8 +430,9 @@
     });
     const prof = S.activeProfile();
     fetch('/api/guias', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Medlab-Client': 'medlab-pwa-v1' }, body: JSON.stringify({ paciente: prof ? prof.nome : 'Paciente', obs }) }).catch(() => {});
+    S.syncEmail('nova_guia', { paciente: prof ? prof.nome : 'Paciente', email: prof && prof.email, assunto: 'Nova guia médica enviada pelo app', resumo: obs || 'Foto da guia enviada para orçamento.' });
     MEDLAB.tmp.guia = null; S.save();
-    MEDLAB.ui.toast('Guia enviada! A recepção vai montar seu orçamento.');
+    MEDLAB.ui.toast(`Guia enviada e sincronizada com ${D.unidade.email}`);
     MEDLAB.app.render();
   };
   actions.guiaAddCart = (btn) => {
@@ -551,6 +556,7 @@
         ${!(S.state.pixPaid && Math.abs(S.state.pixPaid.total - s.total) < 0.01) ? `
           <button class="btn btn-pix btn-block" data-action="abrirPix">Adiantar pagamento via Pix (opcional)</button>` : ''}
         <a class="btn btn-secundario btn-block" target="_blank" rel="noopener" href="https://wa.me/${D.unidade.whatsapp}?text=${encodeURIComponent(texto)}">Enviar orçamento no WhatsApp</a>
+        <a class="btn btn-secundario btn-block" href="mailto:${D.unidade.email}?subject=${encodeURIComponent('Orçamento de exames — MEDLAB')}&body=${encodeURIComponent(texto)}">Enviar orçamento para ${D.unidade.email}</a>
         <button class="btn btn-texto btn-block" data-action="cartClear">Limpar orçamento</button>`
     };
   });
@@ -589,6 +595,7 @@
     if (ok) {
       S.state.pixPaid = { total: s.total, codigo: txid, pagoEm: Date.now() };
       S.save();
+      S.syncEmail('pix_confirmado', { assunto: `Pagamento Pix confirmado (${txid})`, resumo: `Valor: ${S.money(s.total)}` });
       MEDLAB.ui.toast('Pagamento Pix confirmado (simulação)');
       MEDLAB.app.render();
     }
@@ -694,6 +701,7 @@
               <form class="card form" data-submit="cadastrar" novalidate>
                 <input type="hidden" name="next" value="${esc(next)}">
                 <label class="field"><span>Nome completo *</span><input name="nome" required autocomplete="name" placeholder="Maria da Silva"></label>
+                <label class="field"><span>E-mail (para cópia de laudos e avisos) *</span><input name="email" type="email" required autocomplete="email" placeholder="seuemail@exemplo.com"></label>
                 <label class="field"><span>CPF *</span><input name="cpf" required inputmode="numeric" data-mask="cpf" placeholder="000.000.000-00"></label>
                 <div class="row">
                   <label class="field grow"><span>Nascimento *</span><input name="nascimento" type="date" required max="${S.isoDate(new Date())}"></label>
@@ -791,6 +799,7 @@
     const f = Object.fromEntries(new FormData(form));
     const err = (m) => { form.querySelector('#formError').textContent = m; MEDLAB.ui.toast(m, 'erro'); };
     if (f.nome.trim().length < 3) return err('Informe seu nome completo.');
+    if (!f.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) return err('Informe um e-mail válido.');
     if (!S.validCPF(f.cpf)) return err('CPF inválido. Confira os números.');
     if (!f.nascimento) return err('Informe a data de nascimento.');
     if (S.onlyDigits(f.celular).length < 10) return err('Celular inválido.');
@@ -798,14 +807,16 @@
     if (!form.lgpd.checked) return err('É necessário aceitar o Termo de Consentimento.');
     const id = S.uid('p');
     const cpfClean = S.onlyDigits(f.cpf);
+    const emailClean = f.email.trim().toLowerCase();
     S.state.profiles = S.state.profiles.filter(p => !p.titular);
-    S.state.profiles.unshift({ id, titular: true, parentesco: 'Titular', nome: f.nome.trim(), cpf: cpfClean, senha: S.hashSecret(f.senha, cpfClean), nascimento: f.nascimento, celular: S.onlyDigits(f.celular), convenio: f.convenio, carteirinha: f.carteirinha });
+    S.state.profiles.unshift({ id, titular: true, parentesco: 'Titular', nome: f.nome.trim(), email: emailClean, cpf: cpfClean, senha: S.hashSecret(f.senha, cpfClean), nascimento: f.nascimento, celular: S.onlyDigits(f.celular), convenio: f.convenio, carteirinha: f.carteirinha });
     S.state.loggedIn = true;
     S.state.activeProfileId = id;
     S.state.consent = { aceitoEm: Date.now(), versao: '1.0', comunicacoes: !!form.comunicacoes.checked, compartilharMedico: true };
     S.seedResults(id);
     S.save();
-    MEDLAB.ui.toast('Conta criada! Bem-vindo(a) à MEDLAB. 💙');
+    S.syncEmail('novo_cadastro', { paciente: f.nome.trim(), email: emailClean, assunto: `Novo cadastro de paciente: ${f.nome.trim()}`, resumo: `Convênio: ${f.convenio}` });
+    MEDLAB.ui.toast('Conta criada e sincronizada com a MEDLAB!');
     location.hash = f.next || '#/inicio';
   };
 

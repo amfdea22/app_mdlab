@@ -19,7 +19,7 @@ MEDLAB.data = {
     telefoneExibicao: '(81) 0000-0000',
     whatsapp: '5581900000000',          // TODO: substituir pelo WhatsApp real
     whatsappExibicao: '(81) 9 0000-0000',
-    email: 'contato@medlab.exemplo'
+    email: 'medlabsaude@gmail.com'
   },
 
   // fasting: horas de jejum (0 = sem jejum) | prazo: dias úteis | amostra: sangue/urina/fezes

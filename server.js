@@ -82,6 +82,17 @@ const server = http.createServer(async (req, res) => {
     return json(res, 201, { ok: true, agendamento, summary: agents.getSummary() });
   }
 
+  if (p === '/api/email/sync' && req.method === 'POST') {
+    const body = await readBody(req);
+    const email = agents.syncEmail(body);
+    return json(res, 201, { ok: true, email, summary: agents.getSummary() });
+  }
+
+  if (p === '/api/email/status' && req.method === 'GET') {
+    const s = agents.getSummary();
+    return json(res, 200, { ok: true, emailDestino: s.emailDestino, total: s.stats.emailsSincronizados });
+  }
+
   const cancelMatch = p.match(/^\/api\/agendamentos\/([^/]+)\/cancelar$/);
   if (cancelMatch && req.method === 'POST') {
     const agendamento = agents.cancelAgendamento(cancelMatch[1]);

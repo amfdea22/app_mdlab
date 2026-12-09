@@ -186,7 +186,7 @@
         return;
       } catch (e) { if (e.name === 'AbortError') return; }
     }
-    const msg = `Olá Dr(a)., segue meu laudo da MEDLAB Diagnósticos (${r.titulo}, coleta em ${S.fmtDate(new Date(r.coletaEm))}).`;
+    const msg = `Olá Dr(a)., segue meu laudo da MEDLAB Diagnósticos (${r.titulo}, coleta em ${S.fmtDate(new Date(r.coletaEm))}). Dúvidas técnicas: ${D.unidade.email}`;
     UI.modal({
       titulo: '4.4 Compartilhar com o Médico',
       html: `<p>Escolha como deseja enviar o laudo <b>${esc(r.titulo)}</b>:</p>
@@ -291,6 +291,7 @@
         <form class="card form" data-submit="salvarDados">
           <h3>Dados cadastrais do titular</h3>
           <label class="field"><span>Nome completo *</span><input name="nome" required value="${esc(t.nome)}"></label>
+          <label class="field"><span>E-mail *</span><input name="email" type="email" required value="${esc(t.email || '')}" placeholder="seuemail@exemplo.com"></label>
           <label class="field"><span>CPF (não editável)</span><input value="${S.maskCPF(t.cpf)}" disabled></label>
           <div class="row">
             <label class="field grow"><span>Nascimento</span><input name="nascimento" type="date" value="${esc(t.nascimento || '')}"></label>
@@ -317,9 +318,12 @@
   actions.salvarDados = (form) => {
     const f = Object.fromEntries(new FormData(form)), t = S.titular();
     if (f.nome.trim().length < 3) return UI.toast('Informe o nome completo.', 'erro');
-    t.nome = f.nome.trim(); t.nascimento = f.nascimento; t.celular = S.onlyDigits(f.celular);
+    if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) return UI.toast('E-mail inválido.', 'erro');
+    t.nome = f.nome.trim(); t.email = (f.email || '').trim().toLowerCase(); t.nascimento = f.nascimento; t.celular = S.onlyDigits(f.celular);
     t.convenio = f.convenio; t.carteirinha = f.carteirinha;
-    S.save(); UI.toast('Dados atualizados ✓'); MEDLAB.app.render();
+    S.save();
+    S.syncEmail('atualizacao_cadastral', { paciente: t.nome, email: t.email, assunto: `Atualização cadastral: ${t.nome}` });
+    UI.toast(`Dados atualizados e sincronizados com ${D.unidade.email}`); MEDLAB.app.render();
   };
   actions.lgpdCom = (i) => { S.state.consent.comunicacoes = i.checked; S.save(); UI.toast('Preferência salva'); };
   actions.exportarDados = () => {
@@ -556,21 +560,30 @@
 
   /* 5.4 Ajuda e Contato */
   route('/perfil/ajuda', () => {
-    const U = D.unidade, somenteTexto = !!S.state.settings.somenteTexto;
+    const U = D.unidade, somenteTexto = !!S.state.settings.somenteTexto, p = S.activeProfile();
     return {
       title: '5.4 Ajuda e Contato', sub: 'Suporte rápido com a recepção MEDLAB', tab: 'perfil', back: '#/perfil',
       html: `
-        ${somenteTexto ? `<div class="banner banner-green"><span><small class="kicker">Acessibilidade auditiva</small><strong>Modo atendimento em texto ativo</strong><small>Priorizamos o contato escrito via WhatsApp e cartões visuais na recepção.</small></span></div>` : ''}
+        ${somenteTexto ? `<div class="banner banner-green"><span><small class="kicker">Acessibilidade auditiva</small><strong>Modo atendimento em texto ativo</strong><small>Priorizamos o contato escrito via WhatsApp, e-mail e cartões visuais na recepção.</small></span></div>` : ''}
         <div class="card">
           <h3>Fale com a nossa equipe</h3>
-          <p class="muted">Acolhimento humano na unidade Brasília Teimosa sempre que você precisar.</p>
+          <p class="muted">Acolhimento humano na unidade Brasília Teimosa. E-mail oficial: <b>${esc(U.email)}</b></p>
           <div class="stack mt">
             <a class="btn btn-ok btn-block btn-lg" target="_blank" rel="noopener" href="https://wa.me/${U.whatsapp}?text=${encodeURIComponent(somenteTexto ? 'Olá MEDLAB! Prefiro atendimento por texto/WhatsApp.' : 'Olá MEDLAB! Preciso de ajuda pelo aplicativo.')}">WhatsApp da recepção (Texto)</a>
+            <a class="btn btn-primario btn-block" href="mailto:${U.email}?subject=${encodeURIComponent('Atendimento MEDLAB App')}">Enviar e-mail: ${esc(U.email)}</a>
             ${somenteTexto ? `<a class="btn btn-secundario btn-block" href="#/perfil/acessibilidade?t=auditiva">Abrir cartões visuais para a recepção</a>`
                            : `<a class="btn btn-secundario btn-block" href="tel:${U.telefone}">Ligar: ${U.telefoneExibicao}</a>`}
             <a class="btn btn-secundario btn-block" target="_blank" rel="noopener" href="${U.mapsUrl}">Ver unidade no mapa</a>
           </div>
         </div>
+        <form class="card form" data-submit="enviarContatoEmail">
+          <h3>Enviar mensagem para ${esc(U.email)}</h3>
+          <label class="field"><span>Seu nome *</span><input name="nome" required value="${esc(p ? p.nome : '')}" placeholder="Nome completo"></label>
+          <label class="field"><span>Seu e-mail *</span><input name="email" type="email" required value="${esc(p && p.email ? p.email : '')}" placeholder="seuemail@exemplo.com"></label>
+          <label class="field"><span>Assunto *</span><input name="assunto" required placeholder="Ex.: Dúvida sobre exame ou convênio"></label>
+          <label class="field"><span>Mensagem *</span><textarea name="mensagem" rows="3" required placeholder="Escreva sua dúvida para nossa equipe..."></textarea></label>
+          <button class="btn btn-primario btn-block" type="submit">Enviar para a MEDLAB</button>
+        </form>
         <div class="card">
           <h3>Horário de atendimento</h3>
           <table class="hours">${U.horario.map(([d, h]) => `<tr><td>${d}</td><td>${h}</td></tr>`).join('')}</table>
@@ -580,4 +593,20 @@
         <div class="stack">${D.faq.map(([q, a]) => `<details class="card faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`
     };
   });
+
+  actions.enviarContatoEmail = async (form) => {
+    const f = Object.fromEntries(new FormData(form));
+    if (f.nome.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()) || !f.mensagem.trim()) {
+      return UI.toast('Preencha nome, e-mail válido e mensagem.', 'erro');
+    }
+    await S.syncEmail('contato_recepcao', {
+      paciente: f.nome.trim(),
+      email: f.email.trim().toLowerCase(),
+      assunto: f.assunto.trim(),
+      resumo: f.mensagem.trim()
+    });
+    UI.toast(`Mensagem enviada e sincronizada com ${D.unidade.email}`);
+    form.assunto.value = '';
+    form.mensagem.value = '';
+  };
 })();
