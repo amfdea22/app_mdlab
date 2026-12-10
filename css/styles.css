@@ -40,10 +40,10 @@ body {
   min-height: 100dvh;
 }
 
-/* App Shell: Frame 390×844 px no desktop, tela cheia no mobile */
+/* App Shell: ocupa 100% da tela no celular e altura total centralizada no desktop */
 .app-shell {
   width: 100%;
-  max-width: 390px;
+  max-width: 480px;
   min-height: 100dvh;
   margin: 0 auto;
   background: var(--bg);
@@ -53,36 +53,7 @@ body {
   box-shadow: 0 0 40px rgba(15, 23, 42, 0.12);
 }
 
-@media (min-width: 440px) {
-  body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background: #DCE4EE;
-  }
-  .app-shell {
-    width: 390px;
-    max-width: 390px;
-    height: 844px;
-    min-height: 0;
-    max-height: calc(100dvh - 32px);
-    overflow: hidden;
-    border-radius: 32px;
-    border: 1px solid rgba(15, 23, 42, 0.14);
-    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
-  }
-  .app-main {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  .bottom-nav,
-  .cart-bar {
-    position: absolute;
-  }
-}
-
-@media (max-width: 439px) {
+@media (max-width: 520px) {
   body { background: var(--bg); }
   .app-shell { box-shadow: none; max-width: 100%; }
 }
@@ -174,7 +145,7 @@ h3 { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; g
 /* ---------------- Main ---------------- */
 .app-main {
   flex: 1;
-  padding: 16px 16px 152px;
+  padding: 16px 16px 128px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -192,7 +163,7 @@ h3 { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; g
   position: fixed;
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   left: 50%; transform: translateX(-50%);
-  width: calc(100% - 32px); max-width: 358px;
+  width: calc(100% - 32px); max-width: 448px;
   z-index: 25;
   background: linear-gradient(135deg, rgba(8, 47, 84, 0.96) 0%, rgba(15, 76, 129, 0.96) 100%);
   backdrop-filter: blur(20px) saturate(160%);
@@ -232,7 +203,7 @@ h3 { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; g
   position: fixed;
   bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   left: 50%; transform: translateX(-50%);
-  width: calc(100% - 32px); max-width: 358px;
+  width: calc(100% - 32px); max-width: 448px;
   z-index: 22;
 }
 .cart-bar[hidden] { display: none; }
@@ -440,7 +411,7 @@ h3 { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; g
   flex: 1; border: none; outline: none; background: transparent;
   min-width: 0; font-size: 0.95rem; padding: 0.35rem 0;
 }
-.sticky-search { position: sticky; top: 0; z-index: 10; box-shadow: var(--shadow); }
+.sticky-search { position: sticky; top: 4.1rem; z-index: 10; box-shadow: var(--shadow); }
 
 /* ---------------- Buttons (Lei de Fitts: altura mínima ≥ 44px) ---------------- */
 .btn {
