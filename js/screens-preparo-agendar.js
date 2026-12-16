@@ -24,41 +24,78 @@
   }
   MEDLAB.checklistItems = checklistItems;
 
+  /* Helper compartilhado para atualizar a contagem regressiva do jejum a cada 1s */
+  function startFastingTicker(coletaDate, horas, prefix) {
+    const upd = () => {
+      const card = document.getElementById(`${prefix}Card`);
+      const timer = document.getElementById(`${prefix}Timer`);
+      const label = document.getElementById(`${prefix}Label`);
+      const sub = document.getElementById(`${prefix}Sub`);
+      const bar = document.getElementById(`${prefix}Bar`);
+      if (!timer) return;
+      const r = S.fastingRule(coletaDate, horas);
+      timer.textContent = r.timer;
+      if (label) label.textContent = r.label;
+      if (sub) sub.textContent = r.sublabel;
+      if (bar) bar.style.width = `${r.progress}%`;
+      if (card) {
+        card.classList.toggle('nofast', r.status === 'nofast' || r.status === 'done');
+        card.classList.toggle('is-active', r.status === 'active');
+      }
+    };
+    upd();
+    const id = setInterval(upd, 1000);
+    return () => clearInterval(id);
+  }
+
+  function fastingCountdownHTML(coletaDate, horas, prefix) {
+    const r = S.fastingRule(coletaDate, horas);
+    return `
+      <div class="countdown-box" aria-live="off">
+        <div class="row-between">
+          <small id="${prefix}Label" class="countdown-label">${r.label}</small>
+          <span class="countdown-pill">${horas ? `${horas}h` : 'Livre'}</span>
+        </div>
+        <div id="${prefix}Timer" class="countdown-timer">${r.timer}</div>
+        ${horas ? `<div class="progress countdown-progress"><span id="${prefix}Bar" style="width:${r.progress}%"></span></div>` : ''}
+        <small id="${prefix}Sub" class="countdown-sub">${r.sublabel}</small>
+      </div>`;
+  }
+
   /* ======================= MENU 2 ======================= */
   route('/preparo', () => {
     const p = S.activeProfile(), a = nextAppt(p && p.id);
-    const f = a && S.fastingStart(a);
+    const cart = S.cartSummary();
+    const horas = a ? S.cartSummary(a.exames).jejum : (cart.jejum || 12);
+    const coleta = a ? S.apptDate(a) : S.nextCollectionDate('07:00');
+    const rule = S.fastingRule(coleta, horas);
+    const f = rule.inicio;
+    const diaLabel = (d) => d.toDateString() === new Date().toDateString() ? 'Hoje' : `${S.DIAS[d.getDay()]}, ${S.fmtDate(d)}`;
     const waTexto = [
       'MEDLAB Diagnósticos — Guia de Preparo',
       a ? `Próxima coleta: ${S.fmtDateLong(a.data)} às ${a.hora}` : null,
-      a ? (f ? `Jejum: iniciar às ${hm(f)} (${S.cartSummary(a.exames).jejum}h de jejum). Água liberada.` : 'Seus exames não exigem jejum.') : 'Jejum: Colesterol/Triglicerídeos (12h), Glicemia (8h), TGO/TGP/B12/Ferritina (4h), Hemograma/TSH (sem jejum). Água pura sempre liberada.',
+      a ? (f ? `Jejum: iniciar às ${hm(f)} (${horas}h de jejum). Água liberada.` : 'Seus exames não exigem jejum.') : 'Jejum: Colesterol/Triglicerídeos (12h), Glicemia (8h), TGO/TGP/B12/Ferritina (4h), Hemograma/TSH (sem jejum). Água pura sempre liberada.',
       'Levar: documento oficial com foto, pedido médico e carteirinha do convênio (se houver).'
     ].filter(Boolean).join('\n');
     return {
       title: 'Preparo e Orientações', sub: 'Jejum, coletas e lembretes', tab: 'preparo',
       html: `
-        ${a ? `<div class="card fasting-card ${f ? '' : 'nofast'}">
-          <small class="kicker">Sua próxima coleta · ${S.fmtDateLong(a.data)} às ${a.hora}</small>
-          ${f ? `<p class="fast-big">Comece o jejum às <b>${hm(f)}</b></p>
-                 <small>${f.toDateString() === new Date().toDateString() ? 'Hoje' : S.DIAS[f.getDay()] + ', ' + S.fmtDate(f)} · ${S.cartSummary(a.exames).jejum}h de jejum · água liberada</small>
-                 <div id="fastCountdown" class="countdown"></div>`
+        <div id="prepCard" class="card fasting-card ${rule.status === 'nofast' || rule.status === 'done' ? 'nofast' : ''} ${rule.status === 'active' ? 'is-active' : ''}">
+          <div class="row-between">
+            <small class="kicker">${a ? `Sua próxima coleta · ${S.fmtDateLong(a.data)} às ${a.hora}` : `Tempo de jejum · ${cart.items.length ? 'seu orçamento' : 'referência 12h'}`}</small>
+            ${!a ? `<a class="fast-edit-link" href="#/preparo/jejum?h=${horas}&hora=07:00">Ajustar horário ›</a>` : ''}
+          </div>
+          ${f ? `<p class="fast-big">Comece o jejum às <b>${hm(f)}</b> <small class="muted">(${diaLabel(f)})</small></p>`
               : `<p class="fast-big">Seus exames não exigem jejum</p>`}
-        </div>` : `<div class="banner banner-amber"><span><small class="kicker">Orientação clínica</small><strong>Dúvida sobre o tempo de jejum?</strong><small>Consulte as regras por exame abaixo antes de sair de casa.</small></span></div>`}
+          ${fastingCountdownHTML(coleta, horas, 'prep')}
+          ${!a ? `<small class="hint">Simulação para coleta às 07:00 (${diaLabel(coleta)}). Prevalece sempre o maior jejum entre os exames.</small>` : ''}
+        </div>
         ${C.menuList(MEDLAB.SITEMAP[1].itens)}
-        <div class="stack no-print">
-          <button class="btn btn-primario btn-block" data-action="baixarPreparoPDF" data-tipo="completo">${I.download} Baixar PDF dos preparos</button>
-          <a class="btn btn-ok btn-block" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(waTexto)}">${I.whatsapp} Enviar para WhatsApp</a>
+        <div class="actions-compact no-print">
+          <button class="btn btn-primario btn-compact" data-action="baixarPreparoPDF" data-tipo="completo">${I.download} Baixar PDF dos preparos</button>
+          <a class="btn btn-ok btn-compact" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(waTexto)}">${I.whatsapp} Enviar para WhatsApp</a>
         </div>`,
-      mount() {
-        if (!f) return;
-        const upd = () => {
-          const el = document.getElementById('fastCountdown'); if (!el) return;
-          const diff = f - Date.now();
-          if (diff > 0) { const h = Math.floor(diff / 3600000), m = Math.floor(diff % 3600000 / 60000); el.textContent = `Faltam ${h}h ${S.pad(m)}min para começar o jejum`; }
-          else { const end = S.apptDate(a) - Date.now(); el.textContent = end > 0 ? `Em jejum · coleta em ${Math.floor(end / 3600000)}h ${S.pad(Math.floor(end % 3600000 / 60000))}min` : ''; }
-        };
-        upd(); const t = setInterval(upd, 30000); return () => clearInterval(t);
-      }
+      mount: () => startFastingTicker(coleta, horas, 'prep')
     };
   });
 
@@ -66,15 +103,15 @@
   route('/preparo/jejum', (params, query) => {
     const grupos = [12, 8, 4, 0].map(h => ({ h, ex: D.exames.filter(e => e.jejum === h) }));
     const cart = S.cartSummary();
-    const horas = +(query.h || cart.jejum || 12);
+    const horas = query.h !== undefined ? +query.h : (cart.jejum || 12);
     const hora = query.hora || '07:00';
-    const [hh, mm] = hora.split(':').map(Number);
-    const coleta = new Date(); coleta.setHours(hh, mm, 0, 0);
-    const inicio = new Date(coleta - horas * 3600000);
+    const coleta = S.nextCollectionDate(hora);
+    const inicio = horas ? new Date(coleta.getTime() - horas * 3600000) : coleta;
+    const diaTexto = inicio.toDateString() === new Date().toDateString() ? 'de hoje' : (inicio.getDate() !== coleta.getDate() ? 'da noite anterior' : 'do dia da coleta');
     return {
       title: '2.1 Tempo de Jejum', sub: 'Regras visuais em horas por exame', tab: 'preparo', back: '#/preparo',
       html: `
-        <div class="card calc">
+        <div id="calcCard" class="card calc">
           <h3>${I.clock} Calculadora de jejum</h3>
           <div class="row">
             <label class="field grow"><span>Horário da coleta</span><input type="time" value="${hora}" data-change="jejumCalc" id="jcHora" step="1800"></label>
@@ -82,9 +119,10 @@
               ${[0, 4, 8, 12].map(h => `<option value="${h}" ${h === horas ? 'selected' : ''}>${h ? h + ' horas' : 'Sem jejum'}</option>`).join('')}</select></label>
           </div>
           <div class="calc-result ${horas ? '' : 'nofast'}">
-            ${horas ? `<span>Pare de comer às</span><b>${hm(inicio)}</b><span>${inicio.getDate() !== coleta.getDate() ? 'da noite anterior' : 'do mesmo dia'}</span>` : `<b>Pode comer normalmente</b>`}
+            ${horas ? `<span>Pare de comer às</span><b>${hm(inicio)}</b><span>${diaTexto} (coleta às ${hora})</span>` : `<b>Pode comer normalmente</b><span>Exame sem exigência de jejum</span>`}
           </div>
-          <p class="ok-text">Água liberada durante todo o jejum.</p>
+          ${fastingCountdownHTML(coleta, horas, 'calc')}
+          <p class="ok-text">Água pura liberada durante todo o jejum. Regra clínica: prevalece o maior jejum entre os exames (12h &gt; 8h &gt; 4h &gt; 0h).</p>
           ${cart.items.length ? `<small class="muted">Seu orçamento atual exige <b>${cart.jejum ? cart.jejum + 'h' : 'nenhum jejum'}</b> (maior jejum entre os exames).</small>` : ''}
         </div>
         ${grupos.map(g => `
@@ -97,7 +135,8 @@
         <div class="row no-print">
           <button class="btn btn-primario grow" data-action="baixarPreparoPDF" data-tipo="jejum" data-hora="${hora}" data-horas="${horas}" data-inicio="${hm(inicio)}">${I.download} Baixar PDF do jejum</button>
           <button class="btn btn-secundario" data-action="imprimirPreparo">Imprimir</button>
-        </div>`
+        </div>`,
+      mount: () => startFastingTicker(coleta, horas, 'calc')
     };
   });
   actions.baixarPreparoPDF = (b) => {

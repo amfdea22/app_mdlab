@@ -425,6 +425,9 @@ h3 { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; g
 .btn:active { transform: scale(0.98); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 .btn-block { width: 100%; }
+.btn-whatsapp,
+.btn-compact { width: fit-content; min-width: 230px; max-width: 100%; align-self: center; padding-inline: 1.35rem; }
+.actions-compact { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
 .btn-lg { min-height: 50px; padding: 0.85rem 1.15rem; font-size: 1rem; }
 .btn-sm { min-height: 44px; padding: 0.5rem 0.85rem; font-size: 0.82rem; border-radius: 10px; }
 
@@ -590,17 +593,42 @@ h3 { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; g
 .price-lg small { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
 
 .carousel-viewport {
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
   margin: 0 -0.25rem;
-  padding: 0.15rem 0.25rem 0.45rem;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  padding: 0.15rem 0.25rem 0.65rem;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 2%, #000 98%, transparent 100%);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 76, 129, 0.28) rgba(148, 163, 184, 0.12);
+}
+.carousel-viewport::-webkit-scrollbar { height: 6px; }
+.carousel-viewport::-webkit-scrollbar-track {
+  background: rgba(148, 163, 184, 0.14);
+  border-radius: 999px;
+}
+.carousel-viewport::-webkit-scrollbar-thumb {
+  background: rgba(15, 76, 129, 0.28);
+  border-radius: 999px;
+}
+.carousel-viewport::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 76, 129, 0.48);
+}
+html.dark-mode .carousel-viewport {
+  scrollbar-color: rgba(125, 211, 252, 0.3) rgba(148, 163, 184, 0.1);
+}
+html.dark-mode .carousel-viewport::-webkit-scrollbar-thumb {
+  background: rgba(125, 211, 252, 0.3);
 }
 .carousel-track {
   display: flex;
   gap: 0.75rem;
   width: max-content;
   animation: checkupScroll 28s linear infinite;
+}
+.carousel-viewport.fast .carousel-track {
+  animation-duration: 9s;
 }
 .carousel-viewport:hover .carousel-track,
 .carousel-viewport:focus-within .carousel-track,
@@ -615,12 +643,15 @@ html.reduced-motion .carousel-viewport { overflow-x: auto; mask-image: none; -we
 html.reduced-motion .carousel-track { animation: none; }
 .carousel-viewport.paused .carousel-track { animation-play-state: paused; }
 .carousel-ctrl {
-  display: inline-flex; align-items: center; gap: 0.55rem;
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.45rem;
 }
 .carousel-pause-btn {
-  min-height: 44px; padding: 0 14px; border-radius: 999px;
+  min-height: 36px; padding: 0 12px; border-radius: 999px;
   border: 1px solid var(--border); background: var(--surface);
-  color: var(--muted); font-size: 0.78rem; font-weight: 700;
+  color: var(--muted); font-size: 0.76rem; font-weight: 700;
+}
+.carousel-pause-btn[aria-pressed="true"] {
+  border-color: var(--accent); color: var(--blue); background: #EFF6FF;
 }
 .carousel-pause-btn:hover { border-color: var(--accent); color: var(--blue); }
 .checkup-mini {
@@ -700,7 +731,43 @@ html.reduced-motion .carousel-track { animation: none; }
 .fasting-card { background: var(--amber-bg); border-color: #FDE68A; color: #78350F; }
 .fasting-card.nofast { background: var(--green-bg); border-color: #A7F3D0; color: #14532D; }
 .fast-big { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.fast-edit-link { font-size: 0.78rem; font-weight: 700; color: var(--blue); white-space: nowrap; }
 .countdown { font-size: 0.85rem; font-weight: 700; padding-top: 0.2rem; }
+.countdown-box {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(217, 119, 6, 0.28);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.fasting-card.nofast .countdown-box,
+.calc-result.nofast + .countdown-box {
+  border-color: rgba(21, 128, 61, 0.28);
+}
+.countdown-label { font-size: 0.78rem; font-weight: 700; color: inherit; opacity: 0.9; }
+.countdown-pill {
+  font-size: 0.72rem; font-weight: 800; padding: 0.16rem 0.55rem;
+  border-radius: 999px; background: rgba(217, 119, 6, 0.16); color: #92400E;
+}
+.fasting-card.nofast .countdown-pill { background: rgba(21, 128, 61, 0.16); color: var(--green); }
+.countdown-timer {
+  font-size: 1.55rem; font-weight: 800; letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums; line-height: 1.15;
+  color: #92400E;
+}
+.fasting-card.nofast .countdown-timer { color: var(--green); }
+.countdown-progress { background: rgba(15, 23, 42, 0.1); }
+.countdown-progress span { background: var(--amber); }
+.fasting-card.is-active .countdown-progress span,
+.fasting-card.nofast .countdown-progress span { background: var(--green); }
+.countdown-sub { font-size: 0.78rem; font-weight: 600; opacity: 0.88; }
+html.dark-mode .countdown-box { background: rgba(15, 23, 42, 0.55); border-color: rgba(251, 191, 36, 0.3); }
+html.dark-mode .countdown-pill { background: rgba(251, 191, 36, 0.22); color: #FDE68A; }
+html.dark-mode .countdown-timer { color: #FDE68A; }
+html.dark-mode .fasting-card.nofast .countdown-timer { color: #86EFAC; }
+html.dark-mode .fast-edit-link { color: #7DD3FC; }
 
 .calc-result {
   background: var(--amber-bg); border: 1.5px solid #F59E0B;
@@ -1220,6 +1287,154 @@ html.high-contrast .quick-arrow { background: #000000; color: #FFFFFF; }
 
 html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::after {
   transition: none !important; animation: none !important; scroll-behavior: auto !important;
+}
+
+/* ---------------- Layout Web Responsivo (Tablet & Desktop) ---------------- */
+@media (min-width: 640px) {
+  .app-shell {
+    max-width: 760px;
+  }
+  .app-header {
+    padding: 14px 24px;
+    gap: 10px;
+  }
+  .app-main {
+    padding: 20px 24px 132px;
+    gap: 18px;
+  }
+  .hero {
+    padding: 1.45rem 1.5rem;
+  }
+  .quick-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.85rem;
+  }
+  .photo-grid,
+  .btn-grid,
+  .modal-cards,
+  .comm-grid {
+    gap: 0.9rem;
+  }
+  .slot-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.6rem;
+  }
+  .bottom-nav,
+  .cart-bar {
+    max-width: 560px;
+  }
+  .toast-host,
+  .modal {
+    max-width: 480px;
+  }
+  .checkup-mini {
+    min-width: 215px;
+    max-width: 215px;
+  }
+}
+
+@media (min-width: 960px) {
+  .app-shell {
+    max-width: 1200px;
+    display: grid;
+    grid-template-columns: 248px 1fr;
+    grid-template-rows: auto auto 1fr;
+  }
+  .app-shell:has(.bottom-nav[hidden]) {
+    grid-template-columns: 1fr;
+  }
+  .a11y-bar {
+    grid-column: 1 / -1;
+    padding: 0.4rem 1.75rem;
+  }
+  .app-header {
+    grid-column: 1 / -1;
+    padding: 14px 28px;
+    gap: 12px;
+  }
+  .header-titles h1 {
+    font-size: 1.15rem;
+  }
+  .header-titles p {
+    font-size: 0.8rem;
+  }
+  .bottom-nav {
+    position: sticky;
+    top: 88px;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+    width: auto;
+    max-width: none;
+    margin: 24px 0 24px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.85rem;
+    border-radius: 22px;
+  }
+  .tab {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    padding: 0.72rem 0.95rem;
+    font-size: 0.9rem;
+    border-radius: 14px;
+    min-height: 46px;
+  }
+  .tab-ico .ico {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .tab.active .tab-ico .ico {
+    transform: none;
+  }
+  .app-main {
+    grid-column: 2;
+    grid-row: 3;
+    min-width: 0;
+    padding: 24px 28px 96px;
+    gap: 20px;
+  }
+  .app-main.full-bleed {
+    grid-column: 1 / -1;
+    padding: 0 0 32px;
+  }
+  .hero {
+    padding: 1.75rem 2rem;
+    border-radius: 24px;
+  }
+  .hero h2 {
+    font-size: 1.65rem;
+  }
+  .slot-grid {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.65rem;
+  }
+  .cart-bar {
+    left: auto;
+    right: 28px;
+    bottom: 24px;
+    transform: none;
+    width: auto;
+    min-width: 340px;
+    max-width: 440px;
+  }
+  .modal {
+    max-width: 540px;
+    padding: 22px;
+  }
+  .onb-screen {
+    max-width: 920px;
+    margin: 24px auto;
+    min-height: calc(100dvh - 48px);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
 }
 
 /* ---------------- Impressão limpa (Preparos / Comprovantes) ---------------- */

@@ -181,6 +181,70 @@
     return new Date(apptDate(a).getTime() - s.jejum * 3600 * 1000);
   }
 
+  function formatDuration(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const hms = `${pad(h)}:${pad(m)}:${pad(s)}`;
+    return {
+      d, h, m, s,
+      text: d > 0 ? `${d}d ${hms}` : hms,
+      short: d > 0 ? `${d}d ${h}h ${pad(m)}min` : `${h}h ${pad(m)}min`
+    };
+  }
+
+  function nextCollectionDate(hora = '07:00', now = new Date()) {
+    const [hh, mm] = (hora || '07:00').split(':').map(Number);
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh || 0, mm || 0, 0, 0);
+    if (d.getTime() <= now.getTime()) d.setDate(d.getDate() + 1);
+    return d;
+  }
+
+  /* Regra de negócio do Tempo de Jejum:
+     - Prevalece o maior jejum entre os exames (12h > 8h > 4h > 0h)
+     - Estados: 'nofast' (0h), 'pre' (aguardando início), 'active' (em jejum), 'done' (coleta atingida) */
+  function fastingRule(coletaDate, jejumHoras, now = new Date()) {
+    const horas = Math.max(0, Number(jejumHoras) || 0);
+    if (!horas) {
+      return {
+        status: 'nofast', horas: 0, inicio: null, coleta: coletaDate,
+        progress: 100, timer: '00:00:00',
+        label: 'Sem jejum obrigatório',
+        sublabel: 'Alimentação normal liberada · água sempre liberada'
+      };
+    }
+    const inicio = new Date(coletaDate.getTime() - horas * 3600 * 1000);
+    const nowMs = now.getTime(), iniMs = inicio.getTime(), colMs = coletaDate.getTime();
+    if (nowMs < iniMs) {
+      const dur = formatDuration(iniMs - nowMs);
+      return {
+        status: 'pre', horas, inicio, coleta: coletaDate,
+        progress: 0, timer: dur.text,
+        label: 'Contagem para iniciar o jejum',
+        sublabel: `Início em ${dur.short} · água liberada`
+      };
+    }
+    if (nowMs < colMs) {
+      const rem = formatDuration(colMs - nowMs);
+      const elapsed = formatDuration(nowMs - iniMs);
+      const progress = Math.min(100, Math.max(0, Math.round(((nowMs - iniMs) / (colMs - iniMs)) * 100)));
+      return {
+        status: 'active', horas, inicio, coleta: coletaDate,
+        progress, timer: rem.text,
+        label: 'Em jejum · tempo restante para coleta',
+        sublabel: `Cumprido: ${elapsed.short} de ${horas}h · água pura liberada`
+      };
+    }
+    return {
+      status: 'done', horas, inicio, coleta: coletaDate,
+      progress: 100, timer: '00:00:00',
+      label: 'Jejum concluído',
+      sublabel: 'Horário da coleta atingido'
+    };
+  }
+
   /* Laudos de demonstração criados no cadastro do perfil */
   const ANALITOS = {
     hemograma: [
@@ -287,6 +351,7 @@
     state, save, reset, uid, esc, money, pad, isoDate, parseISO, fmtDate, fmtDateLong, fmtDateTime,
     DIAS, DIAS_CURTOS, MESES, apptDate, onlyDigits, maskCPF, maskPhone, validCPF, hideCPF, age,
     exam, activeProfile, titular, cartSummary, checkupPrice, notify, availableSlots, fastingStart,
+    fastingRule, nextCollectionDate,
     seedResults, seedDemoAccount, resultReady, resultRows, resultHistory, hashSecret, checkSecret, syncEmail
   };
 })();

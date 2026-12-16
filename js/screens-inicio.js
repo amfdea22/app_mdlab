@@ -158,6 +158,7 @@
         <div class="section-head">
           <h3>Check-ups mais procurados</h3>
           <div class="carousel-ctrl">
+            <button class="carousel-pause-btn" data-action="toggleCarouselSpeed" aria-pressed="false" title="Rolar mais rápido">1x · Mais rápido</button>
             <button class="carousel-pause-btn" data-action="toggleCarousel" aria-pressed="false">Pausar</button>
             <a href="#/inicio/checkups">Ver todos</a>
           </div>
@@ -180,7 +181,7 @@
           </div>
         </div>
 
-        <a class="btn btn-ok btn-block btn-lg" target="_blank" rel="noopener" href="https://wa.me/${D.unidade.whatsapp}?text=${encodeURIComponent('Olá MEDLAB! Gostaria de atendimento pelo WhatsApp.')}">
+        <a class="btn btn-ok btn-lg btn-whatsapp" target="_blank" rel="noopener" href="https://wa.me/${D.unidade.whatsapp}?text=${encodeURIComponent('Olá MEDLAB! Gostaria de atendimento pelo WhatsApp.')}">
           ${I.whatsapp} Falar no WhatsApp
         </a>
       `
@@ -193,6 +194,20 @@
     const paused = vp.classList.toggle('paused');
     btn.setAttribute('aria-pressed', paused);
     btn.textContent = paused ? 'Continuar' : 'Pausar';
+  };
+
+  actions.toggleCarouselSpeed = (btn) => {
+    const vp = document.getElementById('checkupCarousel');
+    if (!vp) return;
+    const fast = vp.classList.toggle('fast');
+    vp.classList.remove('paused');
+    const pauseBtn = document.querySelector('[data-action="toggleCarousel"]');
+    if (pauseBtn) {
+      pauseBtn.setAttribute('aria-pressed', 'false');
+      pauseBtn.textContent = 'Pausar';
+    }
+    btn.setAttribute('aria-pressed', fast);
+    btn.textContent = fast ? '2x · Rápido' : '1x · Mais rápido';
   };
 
   actions.homeSearch = (form) => {
