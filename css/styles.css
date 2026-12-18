@@ -518,20 +518,19 @@ h3 { font-size: 0.98rem; font-weight: 700; display: flex; align-items: center; g
 .quick {
   background: linear-gradient(180deg, #FFFFFF 0%, #F4F9FF 100%);
   border: 1.5px solid #BFDBFE;
-  border-bottom: 3px solid var(--blue);
   border-radius: var(--radius); padding: 0.85rem 0.9rem;
   display: flex; flex-direction: column; gap: 0.3rem;
-  box-shadow: 0 4px 12px rgba(15, 76, 129, 0.08);
-  transition: transform 0.14s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  box-shadow: none;
+  transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
   cursor: pointer;
 }
 .quick:hover {
   transform: translateY(-2px);
   border-color: var(--accent);
   background: linear-gradient(180deg, #FFFFFF 0%, #E8F3FF 100%);
-  box-shadow: 0 8px 20px rgba(15, 76, 129, 0.14);
+  box-shadow: none;
 }
-.quick:active { transform: translateY(1px) scale(0.98); box-shadow: 0 2px 6px rgba(15, 76, 129, 0.1); }
+.quick:active { transform: translateY(1px) scale(0.98); box-shadow: none; }
 .quick-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.15rem; }
 .quick-badge {
   padding: 0.18rem 0.5rem; border-radius: 999px;
